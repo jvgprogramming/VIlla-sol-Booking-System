@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--ivory);
+  --color-foreground: #101920;
+  --color-primary: var(--forest);
+  --color-primary-foreground: white;
+  --color-secondary: var(--sand);
+  --color-secondary-foreground: #101920;
+  --color-card: white;
+  --color-card-foreground: #101920;
+  --color-muted-foreground: #52616b;
+  --color-ring: var(--forest);
+  --color-border: #dee6ea;
+  --color-accent: #dcf6f3;
+  --color-accent-foreground: #101920;
+  --font-sans: "Inter Variable", "Segoe UI", sans-serif;
+}
+
+@layer base {
+  :root {
+    --ease-control: cubic-bezier(.22, 1, .36, 1);
+    --press: 100ms;
+    --feedback: 180ms;
+    --dialog: 280ms;
+    scrollbar-gutter: stable;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-optical-sizing: auto; }
+  button:enabled { cursor: pointer; }
+  :focus-visible { outline: 3px solid #b45309; outline-offset: 3px; box-shadow: 0 0 0 3px white; }
+  button:disabled { cursor: not-allowed; }
+  button:enabled:active, a:active { filter: brightness(.92); }
+  input, select, textarea { min-width: 0; accent-color: var(--forest); }
+  input::placeholder, textarea::placeholder { color: #576771; }
+  :is(input, select, textarea, button, [id]) { scroll-margin-block: 5rem; }
+  header nav a { padding-block: .8rem; text-underline-offset: .4rem; }
+  header nav a:hover { text-decoration: underline; }
+  dialog { margin: auto; max-height: 90dvh; width: min(92vw, 32rem); color: inherit; }
+  dialog::backdrop { background: #0a251ede; }
+  body:has(dialog[open]) { overflow: hidden; }
+}
+
+@layer components {
+  .wrap { width: min(89%, 1200px); margin-inline: auto; }
+  .panel, .surface { @apply min-w-0 rounded-3xl bg-white; box-shadow: 0 5px 24px #1438430a, 0 1px 3px #14384306; }
+  .panel { @apply p-4 sm:p-6; }
+  .portal-stack { @apply space-y-4 sm:space-y-6; }
+  .booking-grid { @apply grid gap-4 sm:gap-6 lg:grid-cols-2; }
+  .booking-grid > section { @apply flex min-w-0 flex-col; }
+  .booking-grid > section > :is(.surface, .panel) { @apply grow; }
+  .resort-home header .control { @apply md:max-lg:px-3 md:max-lg:text-xs; }
+  .resort-home { --hero-height: max(33.34vw, clamp(30rem, 46vw, 46rem)); --overlap: 3.25rem; }
+  .resort-hero {
+    position: relative;
+    height: var(--hero-height);
+    overflow: hidden;
+    background: #194548;
+    view-timeline-name: --landscape;
+  }
+  .hero-depth, .resort-hero::after { position: absolute; inset: 0; }
+  .resort-hero::after {
+    content: "";
+    background: linear-gradient(#021a21c9, transparent 26%, transparent 60%, #0316179c);
+    pointer-events: none;
+  }
+  .hero-landscape {
+    /* Crop the panorama around the title, keeping the photo and SVG registered. */
+    position: absolute;
+    width: calc(var(--hero-height) * 3);
+    height: 100%;
+    left: clamp(calc(100% - var(--hero-height) * 3), calc(50% - var(--hero-height) * 1.3), 0px);
+  }
+  .hero-caption { position: absolute; z-index: 1; inset-inline: 0; bottom: calc(var(--overlap) + 1.25rem); }
+  .hero-caption p, .resort-home header nav { text-shadow: 0 1px 5px #000; }
+  .booking-content { position: relative; margin-top: calc(-1 * var(--overlap)); }
+  .quick-card { @apply grid min-w-0 grid-cols-2 items-center gap-2 rounded-[1.75rem] bg-white p-4 lg:grid-cols-[1.15fr_1fr_1fr_.9fr_1.15fr] lg:gap-3 lg:p-5; box-shadow: 0 12px 32px #08384212; }
+  @media (max-width: 1023px) {
+    .resort-home { --hero-height: clamp(19rem, 89vw, 32rem); --overlap: 2rem; }
+  }
+  .quick-field { @apply relative grid min-h-14 min-w-0 content-center gap-0.5 rounded-2xl border border-[#e2e8eb] px-2.5 text-[13px] font-medium hover:border-primary focus-within:border-primary min-[370px]:text-sm lg:min-h-16 lg:px-4 lg:text-base; }
+  .quick-field > small { @apply text-xs font-normal text-muted-foreground; }
+  .quick-field select { @apply absolute inset-0 h-full w-full cursor-pointer opacity-0; }
+  .quick-field:has(:focus-visible) { outline: 3px solid #b45309; outline-offset: 1px; }
+  .ticket { @apply relative block min-w-0 snap-start overflow-hidden rounded-3xl bg-white text-left shadow-sm; }
+  .perforation { @apply relative mx-4 block border-t border-dashed border-[#cad8dc]; }
+  .perforation::before, .perforation::after { content: ""; position: absolute; top: -.68rem; width: 1.3rem; height: 1.3rem; background: var(--ivory); border-radius: 50%; }
+  .perforation::before { left: -1.65rem; }
+  .perforation::after { right: -1.65rem; }
+  .admin-shell { @apply bg-white; }
+  .admin-shell .nav-mark::before { left: -1.25rem; @apply bg-primary; }
+  .admin-shell :is(.field, .control, .cta) { @apply rounded-lg; }
+  .admin-shell .field { @apply border-border shadow-xs hover:border-primary; }
+  .admin-shell .panel { @apply rounded-2xl border shadow-xs; }
+  .schedule-scroll {
+    --label-width: clamp(9.75rem, 15vw, 14rem);
+    @apply overflow-x-auto rounded-2xl border bg-white;
+    scroll-padding-inline-start: var(--label-width);
+  }
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: var(--label-width) repeat(var(--date-count), minmax(7.5rem, 1fr));
+  }
+  .schedule-label { @apply sticky left-0 z-10 w-[var(--label-width)] bg-white; }
+  .schedule-grid summary .schedule-label { @apply bg-background; }
+  .schedule-grid summary::-webkit-details-marker { display: none; }
+  .schedule-grid details:not([open]) svg { transform: rotate(180deg); }
+  .schedule-grid details[open]::details-content { display: contents; }
+  .schedule-lines { background-image: linear-gradient(to right, #dee6ea 1px, transparent 1px); }
+  .stay-block { grid-column: var(--stay-column); grid-row: 1; @apply relative mx-1.5 my-2 min-w-0 rounded-lg border-l-2 px-2 py-1.5 text-left hover:ring-1 hover:ring-current focus-visible:-outline-offset-2; }
+  .stay-block.confirmed { @apply border-emerald-500 bg-emerald-50; }
+  .stay-block.pending { @apply border-amber-500 bg-amber-50; }
+  .stay-block.cancelled { @apply border-stone-400 bg-stone-100; }
+  .stay-block.completed { @apply border-blue-500 bg-blue-50; }
+  @media (max-width: 1023px) {
+    .admin-shell .nav-mark::before { display: none; }
+    .schedule-scroll { --label-width: 8rem; }
+  }
+  @media (max-width: 767px) {
+    .schedule-scroll { --label-width: 7rem; }
+    .schedule-grid { grid-template-columns: var(--label-width) minmax(0, 1fr); }
+    .schedule-grid summary .schedule-label { width: 100%; }
+    .schedule-grid .stay-block { grid-column: 2; }
+    .schedule-lines { display: none; }
+  }
+  .mobile-dock { @apply fixed inset-x-0 bottom-0 z-30 flex items-center justify-around rounded-t-3xl bg-white px-2 pt-2 md:hidden; padding-bottom: max(.5rem,env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px #102e3b12; }
+  .mobile-dock a[href="#dates"] { @apply rounded-full text-white; }
+  .mobile-dock a { @apply flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium hover:text-primary; }
+  .line { @apply flex items-center justify-between gap-3; }
+  .muted { @apply text-sm leading-relaxed text-muted-foreground; }
+  .page-title { @apply mt-1 text-[2rem] leading-tight font-semibold tracking-[-.035em] sm:text-[2.5rem]; }
+  .heading { @apply text-2xl leading-tight font-semibold tracking-[-.03em] sm:text-[1.75rem]; }
+  .field { @apply block w-full rounded-2xl border border-[#88979e] bg-white px-3.5 py-3 text-base font-normal; }
+  select.field {
+    @apply min-h-11 cursor-pointer appearance-none bg-no-repeat pr-10 font-medium text-foreground shadow-xs;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23096F70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right .75rem center;
+    background-size: 1.125rem;
+  }
+  select.field:enabled:is(:hover, :focus-visible) { @apply border-primary bg-[#f1fbfb]; }
+  select.field:disabled { @apply cursor-not-allowed opacity-60; }
+  @media (forced-colors: active) {
+    select.field { appearance: auto; background-image: none; padding-right: .75rem; }
+  }
+  .control, .cta { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-semibold disabled:opacity-55; }
+  .control { @apply border border-[#d5e0e4] bg-white text-primary hover:border-primary hover:bg-accent; }
+  .cta { @apply bg-black px-5 py-2.5 text-white hover:bg-primary; }
+  .step { @apply mb-4 flex items-center gap-3; }
+  .step > span { @apply inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-white; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold capitalize; }
+  .chip::before { content:""; @apply size-1.5 rounded-full bg-current; }
+  .confirmed { @apply bg-emerald-100 text-emerald-900; }
+  .pending { @apply bg-amber-100 text-amber-950; }
+  .completed { @apply bg-blue-100 text-blue-900; }
+  .cancelled { @apply bg-stone-200 text-stone-800; }
+  .fc { --fc-today-bg-color: #ecfbfa; --fc-border-color: #dee6ea; }
+  .fc .fc-col-header-cell { @apply bg-accent py-2 text-sm; }
+  .fc .fc-daygrid-day-number { @apply px-2 text-sm; }
+  .fc button:focus-visible { outline-offset: -3px; }
+}
+@media (max-width: 767px) {
+  .wrap { width: calc(100% - 2rem); }
+  html:has(.mobile-dock) { scroll-padding-bottom: 6rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.resort-home), .ticket-strip { scroll-behavior: smooth; }
+  .hero-lettering text { animation: emerge 850ms var(--ease-control) both; }
+  @keyframes emerge { from { transform: translateY(32px); opacity: .2; } }
+  .hero-landscape { animation: settle 1100ms var(--ease-control) both; }
+  .quick-card { animation: arrive 550ms var(--ease-control) both; }
+  @keyframes settle { from { transform: scale(1.035); } }
+  @keyframes arrive { from { transform: translateY(14px); } }
+  @supports (animation-timeline: view()) {
+    /* The title sinks behind the fixed ridge while the image lags behind the form. */
+    .hero-depth, .hero-lettering {
+      animation: drift linear both;
+      animation-timeline: --landscape;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero-lettering { animation-name: sink; }
+    @keyframes drift { to { transform: translateY(15%); } }
+    @keyframes sink { to { transform: translateY(19%); opacity: .35; } }
+    .resort-home .booking-grid {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 18%;
+    }
+  }
+  :is(.control, .cta, button[aria-pressed], .quick-card a) {
+    transition: transform var(--press) var(--ease-control), opacity var(--press) var(--ease-control);
+  }
+  :is(.control, .cta, button[aria-pressed], .quick-card a):not(:disabled):active {
+    transform: scale(.975);
+  }
+  .stay-check, .date-choice::after, .occupancy, .preview-image, .nav-mark::before {
+    transition: transform var(--feedback) var(--ease-control), opacity var(--feedback) var(--ease-control);
+  }
+  [aria-pressed="false"] .stay-check { opacity: 0; transform: scale(.55); }
+  .date-choice[aria-pressed="false"]::after { opacity: 0; transform: scaleX(.2); }
+  .nav-mark:not([aria-current])::before { opacity: 0; transform: scaleY(.2); }
+  .value-update { animation: value-in var(--feedback) var(--ease-control); }
+  @keyframes value-in { from { opacity: .45; transform: translateY(3px); } }
+  dialog[open] { animation: reveal var(--dialog) var(--ease-control); }
+  dialog[open]::backdrop { animation: shade var(--feedback) var(--ease-control); }
+  @keyframes reveal { from {opacity:0; transform:translateY(10px) scale(.985)} }
+  @keyframes shade { from {opacity:0} }
+  [data-sonner-toaster] [data-sonner-toast]:not([data-swiping="true"]),
+  [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+    transition: transform var(--feedback) var(--ease-control), opacity var(--feedback) var(--ease-control);
+  }
+}
+.stay-ledger.panel {
+  color: white;
+  background:
+    radial-gradient(circle at 100% 0, transparent 4.5rem, #ccfffb38 4.55rem, transparent 4.65rem,
+      transparent 6rem, #ccfffb24 6.05rem, transparent 6.15rem, transparent 7.5rem, #ccfffb1a 7.55rem, transparent 7.65rem),
+    linear-gradient(145deg, #0a7776, #08484f 68%, #073741);
+  box-shadow: inset 0 1px 1px #ffffff55, 0 4px 0 #062f36, 0 17px 30px -10px #073d4766;
+}
+.stay-ledger .stay-itinerary {
+  border: 1px solid #ffffff30;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #ffffff12;
+}
+.stay-ledger .text-primary { color: #aff8ed; }
+.stay-ledger :is(.muted, .text-muted-foreground) { color: #def9f7; }
+.stay-ledger [role="alert"] { color: #fff1be; font-weight: 600; }
+.stay-ledger :focus-visible { outline-color: #ffdf97; }
+.stay-ledger .cta { background: white; color: #063e42; box-shadow: 0 4px 12px #00262f44; }
+.stay-ledger .cta:hover:not(:disabled) { background: #cbfbf4; }
+.stay-ledger .cta:disabled { background: #cae3e2; color: #355457; opacity: 1; }
+.transaction-totals {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: linear-gradient(130deg, #0c6668, #063840);
+  color: white;
+  box-shadow: inset 0 1px 0 #ffffff38, 0 6px 14px -5px #05383c50;
+}
+.stay-ledger .transaction-totals { background: #062f37a6; }
+.transaction-totals .line:first-child { border-bottom: 1px dashed #ffffff52; padding-bottom: .75rem; }
+.transaction-totals .line + .line { margin-top: .75rem; font-size: .875rem; }
+.transaction-totals .deposit-amount { background: #ffe6ae; color: #603c08; padding: .18rem .55rem; border-radius: .5rem; }
+dialog.transaction-dialog {
+  width: min(calc(100vw - 2rem), 26rem);
+  padding: clamp(1rem, 5vw, 1.5rem);
+  border-radius: 1rem;
+  box-shadow: 0 12px 48px #08171930;
+}
+.transaction-dialog::backdrop { background: #091c2080; }
+.transaction-dialog .review-lines {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, max-content);
+  gap: .55rem .75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+.review-lines dt { color: var(--color-muted-foreground); overflow-wrap: normal; }
+.review-lines dd { text-align: right; }
+.review-lines .review-total { color: var(--forest); font-size: 1.125rem; font-weight: 600; }
+.transaction-dialog :is(.cta, .control) { border-radius: .625rem; padding-inline: 1rem; }
+.transaction-dialog .control { border-color: transparent; color: var(--color-muted-foreground); }
+.transaction-dialog .cta { background: var(--forest); }
+.transaction-dialog .cta:hover { filter: brightness(.9); }
+.transaction-dialog .cta.danger { background: #a5222a; }
+@media (max-width: 374px) {
+  .transaction-dialog .review-lines { font-size: .8125rem; column-gap: .5rem; }
+  .transaction-dialog :is(.cta, .control) { padding-inline: .5rem; font-size: .8125rem; }
+}
+@media print {
+  .transaction-totals, .transaction-totals .deposit-amount {
+    color: black; background: white; box-shadow: none; break-inside: avoid;
+  }
+  .transaction-totals { border: 1px solid #9aa; }
+}
+.date-choice, .nav-mark { position: relative; }
+.date-choice::after, .nav-mark::before { position: absolute; content: ""; background: currentColor; border-radius: 2px; pointer-events: none; }
+.date-choice::after { bottom: 6px; left: calc(50% - 7px); width: 14px; height: 2px; }
+.nav-mark::before { left: 3px; top: 25%; height: 50%; width: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .date-choice[aria-pressed="false"]::after, .nav-mark:not([aria-current])::before,
+  [aria-pressed="false"] .stay-check { visibility: hidden; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
