@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { MapPin } from "lucide-react";
+import { ArrowDown, MapPin } from "lucide-react";
 import { resort } from "@/config/resort.config";
 
 export function ResortHero() {
@@ -42,9 +42,12 @@ export function ResortHero() {
         </svg>
       </div>
     </div>
-    <div className="wrap hero-caption">
+    <div className="wrap line hero-caption">
       <h1 className="sr-only">{resort.name} {resort.category}</h1>
-      <p className="flex items-center gap-2 text-sm font-medium text-white"><MapPin size={16}/>{resort.location}</p>
+      <p className="flex items-center gap-2 text-xs font-medium text-white sm:text-sm"><MapPin size={16}/>{resort.location}</p>
+      <a href="#villa" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-black/40 px-4 text-sm font-medium text-white backdrop-blur-md hover:bg-black/60">
+        Explore<span className="hidden sm:inline">the villa</span><ArrowDown size={16}/>
+      </a>
     </div>
   </div>;
 }

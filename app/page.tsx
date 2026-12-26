@@ -22,16 +22,16 @@ export default function Home() {
     <header className="wrap line absolute inset-x-0 top-0 z-10 min-h-16 py-2 text-white md:min-h-21">
       <Brand />
       <nav aria-label="Booking" className="hidden gap-4 text-[13px] font-medium md:flex lg:gap-9 lg:text-sm">
-        <a href="#stays">Stay options</a><a href="#dates">Availability</a><Link href="/booking" prefetch={false}>My bookings</Link>
+        <a href="#villa">The villa</a><a href="#stays">Stay options</a><a href="#dates">Availability</a><Link href="/booking" prefetch={false}>My bookings</Link>
       </nav>
       {demoMode() ? <DemoEntry /> : <Suspense fallback={null}><AccountMenu/></Suspense>}
     </header>
     <main>
-      <ResortHero/>
       <div className="wrap booking-content">
-        <Suspense fallback={<div role="status" className="min-h-screen">
+        <Suspense fallback={<div role="status" className="landing">
           <span className="sr-only">Loading stays…</span>
-          <div className="surface h-68 motion-safe:animate-pulse lg:h-26"/>
+          <ResortHero/>
+          <div className="wrap surface relative h-68 motion-safe:animate-pulse lg:h-26"/>
         </div>}><Booking /></Suspense>
       </div>
     </main>

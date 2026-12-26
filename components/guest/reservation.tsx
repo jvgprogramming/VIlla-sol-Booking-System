@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { Waves, CookingPot, MicVocal, Car, Wifi, ArrowRight, Check, Moon, Sun, Sunset, CalendarDays, UsersRound, ChevronDown } from "lucide-react";
+import { Waves, ArrowRight, Check, Moon, Sun, Sunset, CalendarDays, UsersRound, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { resort } from "@/config/resort.config";
 import { pesos, manila } from "@/lib/display";
@@ -13,6 +13,8 @@ import { submitBooking } from "@/actions/booking.actions";
 import { Confirmation } from "@/components/shared/confirmation";
 import { LoginForm } from "@/app/login/form";
 import { TransactionTotals } from "@/components/shared/transaction-totals";
+import { ResortHero } from "./resort-hero";
+import { VillaGallery } from "./villa-gallery";
 import { Availability, useAvailability } from "./availability";
 
 type Details = {
@@ -95,32 +97,36 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
       } else void handleSubmit(() => setReview(true))(event);
     }} autoComplete="off">
     <fieldset disabled={busy} className="min-w-0 pb-10">
-      <section className="quick-card" aria-label="Plan your stay">
-        <div className="col-span-2 px-1 pb-1 lg:col-span-1 lg:pb-0">
-          <h2 className="text-xl font-semibold tracking-tight">Plan your stay</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Private pool · Up to {capacity.maximum} guests</p>
-        </div>
-        <label className="quick-field col-span-2 lg:col-span-1">
-          <small>Stay package</small>
-          <span className="line">{stay.name}<ChevronDown size={17}/></span>
-          <select aria-label="Stay package" value={stay.key} onChange={e => chooseStay(packages.find(p => p.key === e.target.value)!)}>
-            {packages.map(p => <option key={p.key} value={p.key}>{p.name}</option>)}
-          </select>
-        </label>
-        <a href="#dates" className="quick-field"><small>Arrival</small>
-          <span className="line gap-1">{date ? manila(price.snapshot.check_in, "MMM d, yy") : "Select date"}<CalendarDays size={16}/></span>
-        </a>
-        <label className="quick-field"><small>Guests</small>
-          <span className="line gap-1">{counts.guestCount} {counts.guestCount === 1 ? "guest" : "guests"}<ChevronDown size={17}/></span>
-          <select aria-label="Guests" value={counts.guestCount} onChange={e => setCounts({ ...counts, guestCount: Number(e.target.value) })}>
-            {Array.from({length: capacity.maximum}, (_,i) => <option key={i} value={i+1}>{i+1}</option>)}
-          </select>
-        </label>
-        <a className="cta col-span-2 mt-1 min-h-12 lg:col-span-1 lg:mt-0 lg:min-h-14 lg:px-3" href={available ? "#extras" : "#dates"}>
-          {available ? "Continue with this stay" : "Check availability"}<ArrowRight size={17}/>
-        </a>
-      </section>
-      <section id="stays" className="min-w-0 mt-4 md:mt-10">
+      <div className="landing">
+        <ResortHero/>
+        <section className="wrap quick-card" aria-label="Plan your stay">
+          <div className="col-span-2 px-1 pb-1 lg:col-span-1 lg:pb-0">
+            <h2 className="text-xl font-semibold tracking-tight">Plan your stay</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Private pool · Up to {capacity.maximum} guests</p>
+          </div>
+          <label className="quick-field col-span-2 lg:col-span-1">
+            <small>Stay package</small>
+            <span className="line">{stay.name}<ChevronDown size={17}/></span>
+            <select aria-label="Stay package" value={stay.key} onChange={e => chooseStay(packages.find(p => p.key === e.target.value)!)}>
+              {packages.map(p => <option key={p.key} value={p.key}>{p.name}</option>)}
+            </select>
+          </label>
+          <a href="#dates" className="quick-field"><small>Arrival</small>
+            <span className="line gap-1">{date ? manila(price.snapshot.check_in, "MMM d, yy") : "Select date"}<CalendarDays size={16}/></span>
+          </a>
+          <label className="quick-field"><small>Guests</small>
+            <span className="line gap-1">{counts.guestCount} {counts.guestCount === 1 ? "guest" : "guests"}<ChevronDown size={17}/></span>
+            <select aria-label="Guests" value={counts.guestCount} onChange={e => setCounts({ ...counts, guestCount: Number(e.target.value) })}>
+              {Array.from({length: capacity.maximum}, (_,i) => <option key={i} value={i+1}>{i+1}</option>)}
+            </select>
+          </label>
+          <a className="cta col-span-2 mt-1 min-h-12 lg:col-span-1 lg:mt-0 lg:min-h-14 lg:px-3" href={available ? "#extras" : "#dates"}>
+            {available ? "Continue with this stay" : "Check availability"}<ArrowRight size={17}/>
+          </a>
+        </section>
+      </div>
+      <VillaGallery/>
+      <section id="stays" className="min-w-0 mb-6 sm:mb-10">
         <div className="line mb-1 md:mb-3"><h2 className="heading">Stay options</h2><a href="#dates" className="py-2 text-sm font-medium text-primary">View calendar</a></div>
         <div ref={tickets} className="-mx-4 ticket-strip grid snap-x snap-proximity scroll-px-4 auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto px-4 py-2 sm:auto-cols-[48%] lg:mx-0 lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible lg:px-0">
           {packages.map((p,i) => {
@@ -155,12 +161,6 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
           })}
         </div>
       </section>
-      <ul className="flex flex-wrap justify-center gap-x-5 gap-y-3 py-6 text-[13px] sm:justify-evenly sm:py-8 sm:text-sm">
-        {resort.amenities.map((item,i) => {
-          const Icon = [Waves, CookingPot, MicVocal, Car, Wifi][i] ?? Sun;
-          return <li className="flex items-center gap-2" key={item}><Icon className="size-5 text-primary" strokeWidth={1.6}/>{item}</li>;
-        })}
-      </ul>
       <div className="booking-grid">
         <section id="dates">
           <Step number={1}>Select your arrival</Step>

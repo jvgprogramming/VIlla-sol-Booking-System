@@ -1,0 +1,103 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  /* Extend to the main container edges while keeping the content aligned with the booking form. */
+  margin-inline: calc(50% - 50cqw);
+  padding-inline: calc(50cqw - 50%);
+  background: #073235;
+  color: white;
+  display: grid;
+  grid-template-columns: 1fr 44%;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  gap: 2rem;
+  min-height: clamp(32rem, 47vw, 40rem);
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #02161dcc, transparent 85%),
+    linear-gradient(#02161d99, transparent 35%, #02161dbf);
+}
+
+.copy h2 {
+  max-width: 10ch;
+  font-size: clamp(3rem, 6.2vw, 5.5rem);
+  font-weight: 650;
+  line-height: .97;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+
+.deck {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+}
+
+.card {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 2 / 3;
+  text-align: left;
+}
+
+.card:focus-visible { outline-offset: -5px; z-index: 1; }
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid #ffffff70;
+}
+
+.face span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  background: linear-gradient(transparent 30%, #02161deb);
+  padding: clamp(.75rem, 1.5vw, 1.5rem);
+  font-size: clamp(1rem, 1.85vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff99;
+  border-radius: 50%;
+  background: #031c2259;
+}
+.circle:hover { background: var(--forest); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy:not(:global(.invisible)) { animation: reveal 550ms var(--ease-control) both; }
+  .face { animation: slide 700ms var(--ease-control) both; }
+  .face img { transition: transform 400ms var(--ease-control); }
+  .card:hover img { transform: scale(1.06); }
+  @keyframes reveal { from { opacity: 0; transform: translateY(1rem); } }
+  @keyframes slide { from { transform: translateX(calc(100% + 1rem)); } }
+}
+
+@media (max-width: 767px) {
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 1.5rem;
+    min-height: 36rem;
+  }
+  .copy h2 { font-size: clamp(2.5rem, 10vw, 3.5rem); }
+  .deck { gap: .75rem; }
+  .card { aspect-ratio: auto; height: clamp(9rem, 42vw, 13rem); }
+}

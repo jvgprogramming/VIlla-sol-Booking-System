@@ -3,6 +3,10 @@ export const resort = {
   category: "Private Resort",
   location: "Tagaytay, Cavite",
   cover: { src: "/images/villa-sol.webp", alt: "Villa Sol’s pool and sun terrace overlooking the Tagaytay hills" },
+  gallery: [
+    { src: "/images/lounge.webp", alt: "Sunlit open-air lounge beside the infinity pool" },
+    { src: "/images/dusk.webp", alt: "The villa and pool overlooking the lake at dusk" },
+  ],
   referencePrefix: "VS",
   timeZone: "Asia/Manila",
   colors: { forest: "#096F70", sand: "#77DED5", ivory: "#F2F4F7" },
