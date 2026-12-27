@@ -1,3 +1,5 @@
+import { pendingAccess } from "@/repositories/operations";
+import { OperationButton } from "@/components/admin/operation-button";
 import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -21,8 +23,9 @@ async function Content({ searchParams, mode }: Props) {
   if (session && mode === "staffSignup") return <div className="space-y-4">
     <AuthSync signedIn/>
     <h1 className="heading">Staff access</h1>
-    <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Account created. Staff approval is pending.</p>
-    <p className="muted">Give your account ID to the Villa Sol operator for approval. You can use guest bookings while you wait.</p>
+    {await pendingAccess(session.userId) ? <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Request sent. Waiting for owner approval.</p> :
+      <OperationButton kind="request" description="Send your account details to the owner for approval?"/>}
+    <p className="muted">Share your account ID with the owner to verify your request. You can use guest bookings while you wait.</p>
     <div className="rounded-2xl bg-background p-4">
       <p className="text-sm font-semibold wrap-anywhere">{session.email}</p>
       <p className="mt-2 font-mono text-sm select-all wrap-anywhere">{session.userId}</p>

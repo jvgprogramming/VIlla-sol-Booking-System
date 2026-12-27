@@ -28,7 +28,7 @@ async function Guests({ searchParams }: Props) {
       {guest.history.map(row => <p key={row.reference} className="border-b py-2 text-sm">
         {row.reference} &middot; {row.package} &middot; {manila(new Date(row.checkIn))} &middot; {row.status}
       </p>)}
-      <PasswordForm guestId={guest.id}/>
+      {guest.requesting ? <p className="muted mt-4">Password resets are paused during staff access review.</p> : <PasswordForm guestId={guest.id}/>}
     </details>)}
   </div>;
 }

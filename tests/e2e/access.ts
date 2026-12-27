@@ -24,6 +24,7 @@ async function run() {
     for (const [path, name] of [
       ["/booking", "Guest sign in"], ["/signup", "Create your account"],
       ["/admin", "Staff sign in"], ["/admin/signup", "Staff sign up"],
+      ["/admin/team", "Staff sign in"], ["/admin/new", "Staff sign in"], ["/admin/maintenance", "Staff sign in"],
     ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible({ timeout: 15000 });

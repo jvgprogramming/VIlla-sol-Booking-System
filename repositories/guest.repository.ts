@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "@/lib/db";
 
 type Guest = {
-  id: string; email: string; name: string | null;
+  id: string; requesting: boolean; email: string; name: string | null;
   history: { reference: string; status: string; checkIn: string; package: string }[];
 };
 
@@ -13,7 +13,7 @@ function guestFilter() {
 
 export async function guestAccounts(search: string) {
   return sql<Guest[]>`
-    select u.id, u.email, u.raw_user_meta_data->>'full_name' as name,
+    select u.id, u.email, exists(select 1 from villa_private.staff_requests r where r.user_id=u.id and r.decision is null) as requesting, u.raw_user_meta_data->>'full_name' as name,
       coalesce((select json_agg(json_build_object(
         'reference', b.reference_id, 'status', b.status, 'checkIn', b.check_in, 'package', b.package_name
       ) order by b.check_in desc)
@@ -25,6 +25,7 @@ export async function guestAccounts(search: string) {
 }
 
 export async function canResetGuest(id: string) {
-  const [guest] = await sql`select 1 from auth.users u where u.id = ${id} and ${guestFilter()}`;
+  const [guest] = await sql`select 1 from auth.users u where u.id = ${id} and ${guestFilter()}
+    and not exists(select 1 from villa_private.staff_requests r where r.user_id = u.id and r.decision is null)`;
   return !!guest;
 }

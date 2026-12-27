@@ -43,7 +43,7 @@ export async function changeStatus(session: string, id: string, action: Change) 
     return await transition(session, z.uuid().parse(id), changeSchema.parse(action));
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "23P01")
-      throw new BookingError("Another booking already covers this time.");
+      throw new BookingError("This time overlaps a reservation or a maintenance block.");
     throw error;
   }
 }

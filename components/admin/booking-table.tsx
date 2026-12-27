@@ -126,7 +126,7 @@ export const BookingTable = memo(function BookingTable({ rows, open, approve, bu
             history.replaceState(null, "", bookingUrl(location.href, defaults, 1));
             section.current?.querySelector("input")?.focus();
           }}>Clear filters</button></> :
-          <><p>No bookings yet.</p><Link className="control" href="/">Create a booking</Link></>}
+          <><p>No bookings yet.</p><Link className="control" href="/admin/new">Create a booking</Link></>}
       </div> :
       <table aria-label="Bookings" className="block w-full text-left text-sm tabular-nums xl:table xl:rounded-xl xl:border xl:border-separate xl:border-spacing-0">
         <thead className="sr-only bg-background text-xs text-muted-foreground xl:not-sr-only xl:sticky xl:top-0 xl:z-10"><tr>
@@ -154,8 +154,8 @@ const BookingRow = memo(function BookingRow({ booking: b, open, approve, busy }:
     </div></td>
     <td>{b.package_name}<span className="muted block text-xs">{b.guest_count} guests</span></td>
     <td>{manila(b.check_in,"MMM d, yyyy")}<span className="muted block text-xs">{manila(b.check_in,"h:mm a")}</span></td>
-    <td className="font-semibold tabular-nums max-xl:text-primary xl:text-right">{pesos(b.total_amount_centavos)}<span className="muted block text-xs font-normal">{b.payment_method === "gcash" ? "GCash" : "Bank transfer"}</span></td>
-    <td><span key={b.status} className={"value-update chip " + b.status}>{b.status}</span></td>
+    <td className="font-semibold tabular-nums max-xl:text-primary xl:text-right">{pesos(b.total_amount_centavos)}<span className="muted block text-xs font-normal">{b.payment_method === "cash" ? "Cash" : b.payment_method === "gcash" ? "GCash" : "Bank transfer"}</span></td>
+    <td><span key={b.status} className={"value-update chip " + b.status}>{b.no_show_at ? "No-show" : b.arrived_at && !b.departed_at ? "In house" : b.status}</span></td>
     <td className="col-span-2 max-sm:-mx-4 max-sm:-mb-4 max-sm:bg-background max-sm:px-4 max-sm:py-3 sm:col-span-1"><div className="flex flex-wrap gap-2 max-sm:justify-between">
       <button disabled={busy} className="control px-3" onClick={() => open(b)}>Details</button>
       {b.status === "pending" && <button disabled={busy} className="cta px-3" onClick={() => approve(b)}>Approve</button>}

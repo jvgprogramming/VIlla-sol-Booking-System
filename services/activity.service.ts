@@ -55,7 +55,9 @@ export async function recordActivity(session: string, input: ActivityInput, gues
           const conflict = await tx`select 1 from public.bookings where ${scopeFilter(session)}
             and id<>${id} and status in ('confirmed','completed')
             and check_in < ${slot.check_out} and check_out > ${slot.check_in} limit 1`;
-          if (conflict.length) throw new BookingError("That time is booked. The original dates are unchanged.");
+          const closed = session === PROPERTY && (await tx`select 1 from villa_private.closures where released_at is null
+            and starts_at < ${slot.check_out} and ends_at > ${slot.check_in} limit 1`).length;
+          if (closed || conflict.length) throw new BookingError("That time is booked. The original dates are unchanged.");
           // Keep the current slot until approval. The exclusion constraint guards concurrent approvals.
           if (kind !== "request") await tx`update public.bookings set check_in=${slot.check_in},
             check_out=${slot.check_out} where id=${id} and ${scopeFilter(session)}`;

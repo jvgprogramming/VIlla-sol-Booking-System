@@ -52,7 +52,51 @@ async function run() {
     if (automatic) {
       await page.getByText("Sign in to dashboard").click();
       await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible({ timeout: 20000 });
-      await page.getByText("Sign out").click();
+      const revenue = page.getByRole("heading", { name: "Booked revenue", exact: true });
+      await expect(revenue).toBeVisible();
+      const period = page.getByText(/Six months through/);
+      const original = await period.innerText();
+      await page.getByLabel("Previous month").click();
+      await expect(period).not.toHaveText(original, { timeout: 15000 });
+      await page.goto(origin + "/admin/team");
+      await expect(page).toHaveURL(origin + "/admin", {timeout:20000});
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(origin + "/admin/new");
+      await page.getByLabel("Guest name").fill("Test Guest");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+      await page.getByLabel("Mobile number").fill("09170000000");
+      await page.getByLabel("Arrival date").fill("2099-03-11");
+      await page.getByRole("button",{name:"Review booking"}).click();
+      await expect(page.getByRole("alertdialog")).toContainText("Unpaid");
+      await page.getByRole("alertdialog").getByRole("button",{name:"Confirm booking"}).click();
+      await expect(page).toHaveURL(/admin\/bookings\?q=VS-/, {timeout:20000});
+      await page.getByRole("button",{name:"Details",exact:true}).first().click();
+      await expect(page.getByRole("dialog")).toContainText("Test Guest");
+      await expect(page.getByRole("dialog")).toContainText("Cash");
+      await page.keyboard.press("Escape");
+      await page.goto(origin + "/admin/maintenance");
+      await page.getByLabel("First day").fill("2099-03-15");
+      await page.getByLabel("Last day").fill("2099-03-16");
+      await page.getByLabel(/Reason/).fill("Pool service");
+      await page.getByRole("button",{name:"Review block"}).click();
+      await expect(page.getByRole("alertdialog")).toContainText("Pool service");
+      await page.getByRole("alertdialog").getByRole("button",{name:"Block dates"}).click();
+      await expect(page.getByText("2099-03-15 through 2099-03-16",{exact:true})).toBeVisible({timeout:15000});
+      const [fixture] = await sql`select id from villa_private.closures where created_by=${id} and released_at is null`;
+      expect(fixture).toBeTruthy();
+      await page.setViewportSize({width:1280,height:800});
+      await page.goto(origin + "/admin/calendar?month=2099-03");
+      await expect(page.getByRole("link",{name:/Closed.*2099-03-15/})).toBeVisible({timeout:15000});
+      await expect(page.getByRole("heading",{name:"Master calendar"})).toBeVisible({timeout:15000});
+      await expect(revenue).toHaveCount(0);
+      await page.getByRole("link",{name:/Closed.*2099-03-15/}).click();
+      const block = page.getByText("2099-03-15 through 2099-03-16",{exact:true}).locator("../..");
+      await block.getByRole("button",{name:"Reopen dates"}).click();
+      await page.getByRole("alertdialog").getByRole("button",{name:"Reopen dates"}).click();
+      await expect(block).toHaveCount(0,{timeout:15000});
+      await page.goto(origin + "/admin");
+      console.log("Staff permissions, mobile booking, maintenance block, calendar and reopening passed.");
+      await page.getByText("Sign out", {exact:true}).click();
       await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
       await page.waitForURL(origin + "/");
       await page.goto(origin + "/admin");
@@ -69,6 +113,10 @@ async function run() {
     await browser?.close().catch(() => {});
     if (id) {
       await sql`delete from villa_private.team where user_id = ${id}`;
+      if (automatic) {
+        await sql`delete from public.bookings where entered_by=${id}`;
+        await sql`delete from villa_private.closures where created_by=${id}`;
+      }
       const { error } = await supabaseAdmin.auth.admin.deleteUser(id);
       if (error) throw new Error("Access revoked but test user cleanup failed.");
       console.log("Temporary staff identity removed.");

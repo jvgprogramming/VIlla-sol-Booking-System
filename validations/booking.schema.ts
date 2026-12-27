@@ -12,7 +12,7 @@ export const bookingSchema = staySchema.extend({
   detailsConfirmed: z.literal(true),
 });
 export type BookingInput = z.input<typeof bookingSchema>;
-export const changeSchema = z.enum(["approve", "cancel", "complete"]);
+export const changeSchema = z.enum(["approve", "cancel", "complete", "arrive", "depart", "noShow"]);
 export type Change = z.infer<typeof changeSchema>;
 
 export class BookingError extends Error {}

@@ -20,6 +20,6 @@ export function Summary({ booking: b }: { booking: Booking }) {
       <p className="line font-medium"><span>{p.kind === "deposit" ? "Deposit" : "Balance"} receipt #{p.id}</span>{pesos(p.amount_centavos!)}</p>
       <p className="muted">{manila(new Date(p.created_at))} · Manila</p>
     </div>)}
-    <p className="muted">{b.payment_method === "gcash" ? "GCash" : "Bank transfer"}</p>
+    <p className="muted">{b.payment_method === "cash" ? "Cash" : b.payment_method === "gcash" ? "GCash" : "Bank transfer"}</p>
   </div>;
 }

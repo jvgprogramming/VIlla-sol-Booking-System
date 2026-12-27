@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { currentSession, teamRole } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase";
+import { requestAccess } from "@/repositories/operations";
 import { canResetGuest } from "@/repositories/guest.repository";
 import { guestEmail } from "@/lib/guest-contact";
 import { noticeCookie, type notices } from "@/lib/account-notices";
@@ -45,6 +46,7 @@ async function authenticate(form: FormData, mode: "guest" | "signup" | "staff") 
       await auth.signOut({ scope: "local" });
       return denied;
     }
+    if (mode === "signup" && form.get("intent") === "staffSignup") await requestAccess(data.user.id);
     const jar = await cookies();
     for (const item of accountCookies(data.session)) jar.set(item);
     // Staff registration displays its own confirmation inside the access dialog.

@@ -39,15 +39,15 @@ The layouts use the locally bundled Inter variable font from Fontsource. The cov
 
 Use a fictional Supabase test property with a current property-mode production build and Playwright Chromium installed. Run `npm run test:staff` from the project directory. The launcher starts a local preview on port 3497 and fills in the normal staff login form. Click **Sign in to dashboard** to exercise password authentication, session cookies and team permissions. The launcher confirms the disposable user's email at creation, so this test skips email delivery.
 
-This gives staff access to the shared test calendar. Booking changes persist. Close the test browser when done. The launcher revokes the role and deletes the temporary user when the window closes or after 15 minutes. Keep the terminal running for cleanup. If the process is forcibly terminated, check Supabase for the leftover test account and revoke its staff role. Run `npm run test:staff -- --check` for an automated login and logout check.
+This gives staff access to the shared test calendar. Booking changes persist. Close the test browser when done. The launcher revokes the role and deletes the temporary user when the window closes or after 15 minutes. Keep the terminal running for cleanup. If the process is forcibly terminated, check Supabase for the leftover test account and revoke its staff role. Run `npm run test:staff -- --check` for an automated mobile booking and calendar check with temporary records in March 2099. Cleanup removes those records when the test exits.
 
 ### Account-based bookings
 
 The application uses a shared property calendar. Guests sign in to request bookings. Staff need an approved team role to access the dashboard. Guests attach a deposit receipt for manual review. The application does not process transfers.
 
-1. On fresh installs apply the three SQL files in `supabase/migrations` in filename order. The connected project already has all three. Permanent bookings have a guest account ID and no demo session. Demo cleanup cannot remove them.
-2. Enable the Supabase email/password provider. The server creates a confirmed guest account and signs in with the supplied password. No email verification or recovery messages are requested. An address is a login identifier, not proof of mailbox ownership. Keep password-change notifications disabled in Supabase for a silent demo.
-3. Staff can register at /admin/signup or open that page while signed in to find their account ID. Registration alone grants guest access. Independently confirm the staff member and account ID before granting access, since registration does not prove mailbox ownership. Use the intended account's UUID to run `npm run team -- <uuid> owner` in a trusted terminal. The same command accepts `staff` or `revoke`. No first visitor is automatically promoted. Staff and owners currently share booking operations. Team changes require operator access.
+1. On fresh installs apply the SQL files in `supabase/migrations` in filename order. The connected property already has the operations migration. Each permanent booking belongs to a guest account or was entered directly by a staff member.
+2. Enable the Supabase email/password provider. The server creates a confirmed guest account and signs in with the supplied password. No email verification or recovery messages are requested. An address is a login identifier, not proof of mailbox ownership.
+3. Staff register at /admin/signup. Existing guests sign in and request access on that page. Owners verify the person and their account ID independently, then use /admin/team to approve, decline or revoke access. The initial owner must be assigned by a trusted operator using `npm run team -- <verified-uuid> owner`. No browser action grants ownership.
 4. Guests can register at /signup or inside the booking dialog, then manage stays and change passwords at /account. The inline flow preserves the form and selected file. Staff sign in at /admin/login and can search Guests, review booking history and set a temporary password after independently checking identity. Guests should change it immediately. Staff and owner passwords cannot be reset here. Use HTTPS when hosted.
 5. Test only in a fictional environment. With a property build running at 127.0.0.1:3488 use `npm run test:accounts`. It generates two password-based test identities without email delivery, exercises account separation and conflicts, then removes those fixtures.
 
@@ -62,6 +62,13 @@ Inspect existing tables first. Only for a fresh database, apply the [schema](doc
 While npm run dev is running, open [the local database check](http://localhost:3000/api/health). A successful SELECT 1 returns HTTP 200. Production returns HTTP 404.
 
 Run npm run lint, npx tsc --noEmit and npm run build.
+
+## Daily operations
+
+- **New booking** handles walk-ins, phone calls and messages. Enter at least one contact method, select the package and extras, then review. Confirmation reserves the slot immediately without creating a guest account. Record the deposit and balance in Details after verifying receipt of funds. No transfer is processed.
+- **Overview** shows arrivals, departures and guests in house. Open a stay to check in during the booked interval, check out after arrival, or record a no-show after the scheduled arrival. Early checkout retains the original calendar slot. A no-show cancels the stay without issuing a refund.
+- **Maintenance** closes whole Manila dates, inclusive of both days. Overnight stays cannot cross closures. Confirmed stays prevent a block. Reopening restores availability. Pending requests still require review.
+- **Staff access** is owner-only. A password reset is disabled during staff review and after approval. Revocation removes dashboard access and retains guest access.
 
 ## Phase 2 core logic
 
@@ -79,7 +86,7 @@ Run `npm test` for offline tests. Run `npm run test:integration` only with a ded
 
 Run `npm run dev` and open the [guest view](http://localhost:3000/). Sign in, choose a stay and available date, attach a deposit receipt and confirm the details. Save the booking reference.
 
-Open the [admin overview](http://localhost:3000/admin) in a separate browser profile signed in as staff. Find the reference, open Details to preview the deposit receipt, and approve the request. The selected month controls the revenue, confirmed count and occupancy cards. Pending approvals and the bookings list cover all dates. Use the [master calendar](http://localhost:3000/admin/calendar) to inspect the stay and six months of booked revenue. On small screens the calendar shows a monthly agenda.
+Open the [admin overview](http://localhost:3000/admin) in a separate browser profile signed in as staff. Find the reference, open Details to preview the deposit receipt, and approve the request. The selected month controls the revenue, confirmed count and occupancy cards. Pending approvals and the bookings list cover all dates. Use the [master calendar](http://localhost:3000/admin/calendar) to inspect the stay. Overview shows six months of booked revenue through the selected month. On small screens the calendar shows a monthly agenda.
 
 Return to the guest view to see booked dates. Availability refreshes every five seconds while visible and when the tab becomes visible. Cancelling a confirmed booking releases its slot.
 

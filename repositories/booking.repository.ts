@@ -6,6 +6,7 @@ import type { quote } from "@/services/pricing.service";
 import { BookingError, type Change, type bookingSchema } from "@/validations/booking.schema";
 import { resort } from "@/config/resort.config";
 import { localDate } from "@/lib/dates";
+import type { deskSchema } from "@/validations/operations";
 import { randomInt } from "node:crypto";
 import type { z } from "zod";
 
@@ -17,7 +18,9 @@ export async function blockedIntervals(session: string, start: Date, end: Date) 
   const intervals = await sql<Interval[]>`
     select check_in, check_out from public.bookings
     where ${scopeFilter(session)} and status in ('confirmed','completed')
-      and check_in < ${end} and check_out > ${start}`;
+      and check_in < ${end} and check_out > ${start}
+    ${session === PROPERTY ? sql`union all select starts_at, ends_at from villa_private.closures
+      where released_at is null and starts_at < ${end} and ends_at > ${start}` : sql``}`;
   return { intervals, now: row.now };
 }
 
@@ -51,13 +54,14 @@ export async function checkSlot(tx: TransactionSql, session: string, slot: Inter
 }
 
 export async function insertBooking(tx: TransactionSql, session: string, id: string, now: Date,
-  input: z.output<typeof bookingSchema>, price: ReturnType<typeof quote>, key: string, guestId?: string) {
+  input: z.output<typeof bookingSchema | typeof deskSchema>, price: ReturnType<typeof quote>, key: string | null, guestId?: string, actor?: string) {
   const prefix = resort.referencePrefix + "-" + localDate(now).slice(0, 4);
   for (let attempt = 0; attempt < 5; attempt++) {
     const record = {
       ...price.snapshot, id, demo_session_id: session === PROPERTY ? null : session, guest_user_id: guestId ?? null, request_id: input.requestId,
       reference_id: prefix + "-" + (session === PROPERTY ? randomInt(10000000, 100000000) : randomInt(1000, 10000)),
-      guest_name: input.guestName, guest_email: input.guestEmail, guest_phone: input.guestPhone ?? null,
+      guest_name: input.guestName, guest_email: input.guestEmail ?? null,
+      ...(actor && "source" in input ? { entered_by: actor, source: input.source } : {}), guest_phone: input.guestPhone ?? null,
       special_requests: input.specialRequests ?? null, payment_method: input.paymentMethod, receipt_object_key: key,
     };
     const [row] = await tx<Result[]>`
@@ -68,12 +72,27 @@ export async function insertBooking(tx: TransactionSql, session: string, id: str
     if (price.lines.length) {
       await tx`insert into public.booking_addons ${tx(price.lines.map(line => ({ ...line, booking_id: id })))}`;
     }
+    if (actor) await tx`update public.bookings set status='confirmed', approved_at=now() where id=${id}`;
     return row;
   }
   throw new BookingError("Unable to allocate a reference. Please retry.");
 }
 
 export async function transition(session: string, id: string, change: Change, db: ISql = sql) {
+  if (change === "arrive" || change === "depart" || change === "noShow") {
+    const [row] = await db`update public.bookings set updated_at=now(),
+      arrived_at=case when ${change}='arrive' then now() else arrived_at end,
+      departed_at=case when ${change}='depart' then now() else departed_at end,
+      no_show_at=case when ${change}='noShow' then now() else no_show_at end,
+      status=${change === "depart" ? "completed" : change === "noShow" ? "cancelled" : "confirmed"}
+      where id=${id} and demo_session_id is null and ${session === PROPERTY} and status='confirmed'
+      and ((${change}='depart' and arrived_at is not null)
+        or (arrived_at is null and check_in <= now() and
+          (${change}='noShow' or (${change}='arrive' and now() < check_out))))
+      returning status`;
+    if (!row) throw new BookingError("This stay is no longer eligible. Refresh and check its schedule.");
+    return row.status as string;
+  }
   const target = { approve: "confirmed", complete: "completed", cancel: "cancelled" }[change];
   const [row] = await db<{ status: string }[]>`
     update public.bookings set status = ${target},
@@ -81,8 +100,8 @@ export async function transition(session: string, id: string, change: Change, db
     where id = ${id} and ${scopeFilter(session)}
       ${session === PROPERTY ? db`` : db`and exists (select 1 from public.demo_sessions where id = ${session} and expires_at > now())`}
       and ((${change} = 'approve' and status = 'pending')
-        or (${change} = 'cancel' and status in ('pending','confirmed'))
-        or (${change} = 'complete' and status = 'confirmed' and check_out <= now()))
+        or (${change} = 'cancel' and arrived_at is null and status in ('pending','confirmed'))
+        or (${change} = 'complete' and status = 'confirmed' and arrived_at is null and check_out <= now()))
     returning status`;
   if (!row) throw new BookingError("Booking unavailable or transition no longer allowed.");
   return row.status;

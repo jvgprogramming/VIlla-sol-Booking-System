@@ -9,7 +9,8 @@ export type Activity = {
 };
 
 export type Booking = {
-  id: string; reference_id: string; guest_name: string; guest_email: string;
+  id: string; reference_id: string; guest_name: string; guest_email: string | null; source: string;
+  arrived_at: Date | null; departed_at: Date | null; no_show_at: Date | null;
   guest_phone: string | null; special_requests: string | null; guest_count: number;
   check_in: Date; check_out: Date; package_name: string; payment_method: string;
   total_amount_centavos: number; downpayment_centavos: number; base_rate_centavos: number;
@@ -21,7 +22,7 @@ export type Booking = {
 
 export async function bookings(session: string, reference?: string, guestId?: string) {
   const rows = await sql<Booking[]>`
-    select b.id, b.package_key, b.updated_at::text as revision, b.check_in > now() as upcoming,
+    select b.id, b.source, b.arrived_at, b.departed_at, b.no_show_at, b.package_key, b.updated_at::text as revision, b.check_in > now() as upcoming,
       coalesce((select json_agg(json_build_object('id', a.id::text, 'kind', a.kind,
         'previous_date', a.previous_date, 'proposed_date', a.proposed_date, 'note', a.note,
         'amount_centavos', a.amount_centavos, 'created_at', a.created_at) order by a.id desc)

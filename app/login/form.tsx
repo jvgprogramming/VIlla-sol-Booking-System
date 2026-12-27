@@ -47,7 +47,7 @@ export function LoginForm({ next, mode = "guest", switchMode }: {
     <input type="hidden" name="next" value={next ?? ""}/>
     <input type="hidden" name="intent" value={mode === "staffSignup" ? "staffSignup" : signup ? "signup" : "login"}/>
     {signup && <>
-      <p className="muted">{staff ? "Create your account, then request approval from the Villa Sol operator to access the dashboard." : "Create an account to book your stay and manage reservations."}</p>
+      <p className="muted">{staff ? "Create an account to send a staff access request to the owner." : "Create an account to book your stay and manage reservations."}</p>
       <label className="block">Full name<input className="field mt-2" name="name" value={name} onChange={event => setName(event.target.value)} autoComplete="name" required minLength={2} maxLength={100}/></label>
     </>}
     <label className="block">{staff ? "Work email" : "Email address"}<input className="field mt-2" name="email" value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="username" required maxLength={254}/></label>

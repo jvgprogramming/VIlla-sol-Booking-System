@@ -1,3 +1,4 @@
+import { manila } from "@/lib/display";
 import { useState } from "react";
 import Image from "next/image";
 import type { Booking } from "@/repositories/booking-view.repository";
@@ -27,11 +28,21 @@ export default function BookingDetails({ booking, busy, mutate, proposed, onSave
         {booking.special_requests && <p className="wrap-anywhere">{booking.special_requests}</p>}
         <Summary booking={booking}/>
         <BookingActions key={booking.revision} booking={booking} admin proposed={proposed} onSaved={onSaved}/>
-        </div><div className="min-w-0 space-y-4"><p className="flex min-h-7 items-center font-semibold">Deposit receipt</p><Receipt key={booking.id} id={booking.id}/>
+        </div><div className="min-w-0 space-y-4">
+        <p className="font-semibold capitalize">{booking.source} booking</p>
+        {booking.source === "online" && <><p className="font-semibold">Deposit receipt</p><Receipt key={booking.id} id={booking.id}/></>}
+        {booking.arrived_at && <p>Checked in · {manila(booking.arrived_at)}</p>}
+        {booking.departed_at && <p>Checked out · {manila(booking.departed_at)}</p>}
+        {booking.no_show_at && <p>No-show recorded · {manila(booking.no_show_at)}</p>}
         <div className="flex flex-wrap gap-2">
           {booking.status === "pending" && <button className="cta" disabled={busy} onClick={() => mutate("approve",booking.id)}>Approve booking</button>}
-          {booking.status === "confirmed" && booking.can_complete && <button className="cta" disabled={busy} onClick={() => mutate("complete",booking.id)}>Complete stay</button>}
-          {["pending","confirmed"].includes(booking.status) && <button className="control text-red-800" disabled={busy} onClick={() => mutate("cancel",booking.id)}>Cancel booking</button>}
+          {booking.status === "confirmed" && !booking.upcoming && !booking.arrived_at && <>
+            {!booking.can_complete && <button className="cta" disabled={busy} onClick={() => mutate("arrive",booking.id)}>Check in</button>}
+            <button className="control" disabled={busy} onClick={() => mutate("noShow",booking.id)}>Mark no-show</button>
+          </>}
+          {booking.status === "confirmed" && booking.arrived_at && <button className="cta" disabled={busy} onClick={() => mutate("depart",booking.id)}>Check out</button>}
+          {booking.status === "confirmed" && !booking.arrived_at && booking.can_complete && <button className="cta" disabled={busy} onClick={() => mutate("complete",booking.id)}>Complete stay</button>}
+          {!booking.arrived_at && ["pending","confirmed"].includes(booking.status) && <button className="control text-red-800" disabled={busy} onClick={() => mutate("cancel",booking.id)}>Cancel booking</button>}
         </div>
       </div></div>;
 }

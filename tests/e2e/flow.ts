@@ -263,8 +263,7 @@ async function main() {
     await admin.getByText("Master calendar").waitFor();
     if (!await admin.locator(".fc").getByText("Sofia Reyes").count()) await admin.getByLabel("Next month").click();
     await admin.locator(".fc").getByText("Sofia Reyes").first().waitFor();
-    await admin.getByText("Booked revenue", { exact: true }).scrollIntoViewIfNeeded();
-    await admin.locator(".recharts-surface").first().waitFor();
+    await expect(admin.getByText("Booked revenue", { exact: true })).toHaveCount(0);
     await scan(admin, "calendar");
     await admin.locator(".fc").getByText("Sofia Reyes").first().click();
     await dialog.getByText("Cancel booking").click();

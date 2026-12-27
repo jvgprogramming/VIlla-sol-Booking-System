@@ -1,3 +1,4 @@
+import { closures } from "@/repositories/operations";
 import { Suspense } from "react";
 import { currentSession } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -16,12 +17,12 @@ async function Content({ view, searchParams }: Props) {
   const parsed = monthSchema.safeParse(query.month);
   const today = localDate(new Date());
   const month = parsed.success ? parsed.data : today.slice(0,7);
-  // 4. Bookings spans all dates and never needs the monthly analytics query.
-  const [rows, metrics] = await Promise.all([
+  const [rows, metrics, blocks] = await Promise.all([
     bookings(session.id),
-    view === "Bookings" ? null : dashboard(session.id, month),
+    view === "Overview" ? dashboard(session.id, month) : null,
+    view === "Calendar" ? closures(month) : [],
   ]);
-  return <Workspace role={session.role} view={view} today={today} rows={rows} metrics={metrics} />;
+  return <Workspace selectedMonth={month} blocks={blocks} role={session.role} view={view} today={today} rows={rows} metrics={metrics} />;
 }
 
 export function AdminPage(props: Props) {
