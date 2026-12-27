@@ -6,6 +6,8 @@ import { Brand } from "@/components/shared/brand";
 import { AuthLink } from "@/app/login/dialog";
 import { AccountMenu } from "@/components/shared/account-menu";
 import { currentSession } from "@/lib/session";
+import { VillaIntro } from "@/components/guest/villa-intro";
+import { VillaGallery } from "@/components/guest/villa-gallery";
 import { ResortHero } from "@/components/guest/resort-hero";
 import { Reservation } from "@/components/guest/reservation";
 import { localDate } from "@/lib/dates";
@@ -47,8 +49,12 @@ export default function Home() {
       <Suspense fallback={null}><AccountMenu/></Suspense>
     </header>
     <main>
-      <div className="wrap booking-content">
-        <div className="landing"><ResortHero/></div>
+      <div className="landing"><ResortHero/></div>
+      <VillaIntro/>
+      <div className="wrap">
+        <VillaGallery/>
+      </div>
+      <div className="wrap" id="reservation">
         <Suspense fallback={<div role="status" className="quick-card quick-placeholder">
           <span className="sr-only">Loading stays…</span>
         </div>}><Booking /></Suspense>

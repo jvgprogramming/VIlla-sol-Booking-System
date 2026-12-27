@@ -58,7 +58,7 @@ export function VillaGallery() {
   }
 
   return <section aria-label="Explore the villa">
-    <div ref={stage} className={styles.stage} role="group" aria-label="Villa highlights">
+    <div ref={stage} data-panorama="" className={`${styles.stage} scroll-fade`} role="group" aria-label="Villa highlights">
       <div className="absolute inset-0 overflow-hidden">
         {previous !== index && <Image fill unoptimized fetchPriority="low" alt="" className="object-cover" src={photos[previous].src}/>}
         <div key={active.src} ref={backdrop} className="absolute inset-0 origin-top-left overflow-hidden">
@@ -66,7 +66,7 @@ export function VillaGallery() {
         </div>
         <div className={styles.shade}/>
       </div>
-      <div id="villa" className="line relative col-span-full self-start">
+      <div id="photos" className="scroll-fade line relative col-span-full self-start">
         <span className="flex items-center gap-3 text-xs font-semibold tracking-[.16em] uppercase"><span className="h-0.5 w-7 bg-secondary"/>{resort.name} {resort.category}</span>
         <button className={styles.circle} type="button" aria-label="Open photo viewer" onClick={() => {
           setPhotoIndex(index);
@@ -76,7 +76,7 @@ export function VillaGallery() {
       <div className="relative" aria-live="polite">
         <div className="grid">
           {photos.map((photo, i) => (
-            <div key={photo.src} className={`col-start-1 row-start-1 ${styles.copy} ${i === index ? "" : "invisible"}`}>
+            <div key={photo.src} className={`col-start-1 row-start-1 fade-children ${styles.copy} ${i === index ? "" : "invisible"}`}>
               <h2>{photo.title}</h2>
               <p className="mt-4 max-w-sm text-sm leading-relaxed lg:text-base">{photo.description}</p>
             </div>
@@ -84,7 +84,7 @@ export function VillaGallery() {
         </div>
         <a className="control mt-5" href="#stays">Compare stays <ArrowDown size={16}/></a>
       </div>
-      <div className={styles.deck}
+      <div className={`scroll-fade ${styles.deck}`}
         onKeyDown={event => {
           if (event.key === "ArrowLeft") select((index + count - 1) % count);
           if (event.key === "ArrowRight") select((index + 1) % count);
@@ -101,7 +101,7 @@ export function VillaGallery() {
         })}
       </div>
     </div>
-    <ul className="flex flex-wrap justify-center gap-x-5 gap-y-3 py-7 text-[13px] sm:justify-evenly sm:py-9 sm:text-sm">
+    <ul className="fade-children flex flex-wrap justify-center gap-x-5 gap-y-3 py-7 text-[13px] sm:justify-evenly sm:py-9 sm:text-sm">
       {resort.amenities.map((item, i) => {
         const Icon = icons[i] ?? Waves;
         return <li key={item} className="flex items-center gap-2"><Icon size={18} className="text-primary"/>{item}{item === "Videoke" && " (add-on)"}</li>;

@@ -1,0 +1,88 @@
+﻿.intro {
+  background: #fcfaf4 url('/images/frond.svg') right top / min(25vw, 25rem) auto no-repeat;
+  color: #103c39;
+  scroll-margin-top: 0;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  gap: 8%;
+  align-items: center;
+  padding-block: clamp(4rem, 7vw, 7rem);
+}
+
+.title {
+  margin-block: 1.25rem;
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 4.75vw, 4.6rem);
+  font-weight: 600;
+  letter-spacing: -.065em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.title em {
+  font: italic 1.09em/1 Georgia, serif;
+  letter-spacing: -.055em;
+  color: var(--forest);
+}
+
+.prints {
+  position: relative;
+  aspect-ratio: 1.14;
+}
+
+.prints > div {
+  position: absolute;
+  background: white;
+  padding: 2% 2% 6%;
+  box-shadow: 0 12px 32px #183a3324, 0 1px 3px #183a3312;
+}
+
+.prints > div:first-child {
+  inset: 2% 36% 12% 4%;
+  rotate: -7deg;
+}
+
+.prints > div:last-child {
+  inset: 30% 4% 0 45%;
+  rotate: 8deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .prints > div {
+      animation: spread linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .prints > div:last-child {
+      animation-range: entry 5% entry 85%;
+    }
+    @keyframes appear {
+      from { opacity: 0; }
+    }
+    @media (max-width: 767px) {
+      .prints { animation: appear 900ms ease-out 240ms backwards; }
+    }
+    @media (min-width: 768px) {
+      .intro li:nth-child(2) { --fade-offset: 20px; }
+      .intro li:nth-child(3) { --fade-offset: 40px; }
+    }
+    @keyframes spread {
+      from { opacity: 0; translate: 0 12%; rotate: 0deg; }
+      65% { opacity: 1; }
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .story {
+    grid-template-columns: 1fr;
+    gap: 2.75rem;
+    padding-block: 3rem;
+  }
+  .prints { width: min(90%, 24rem); margin: auto; }
+  .intro { background-size: 42vw auto; }
+}

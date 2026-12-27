@@ -14,7 +14,6 @@ import { Confirmation } from "@/components/shared/confirmation";
 import { AuthDialog } from "@/app/login/dialog";
 import { LoginForm } from "@/app/login/form";
 import { TransactionTotals } from "@/components/shared/transaction-totals";
-import { VillaGallery } from "./villa-gallery";
 import { Availability, useAvailability } from "./availability";
 
 type Details = {
@@ -124,7 +123,6 @@ export function Reservation({ initialMonth, account, guestName }: { initialMonth
       </a>
     </fieldset>
     <fieldset disabled={busy} className="min-w-0 pb-10">
-      <VillaGallery/>
       <section id="stays" className="min-w-0 mb-6 sm:mb-10">
         <div className="line mb-1 md:mb-3"><h2 className="heading">Stay options</h2><a href="#dates" className="py-2 text-sm font-medium text-primary">View calendar</a></div>
         <div ref={tickets} className="-mx-4 ticket-strip grid snap-x snap-proximity scroll-px-4 auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto px-4 py-2 sm:auto-cols-[48%] lg:mx-0 lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible lg:px-0">
@@ -169,7 +167,7 @@ export function Reservation({ initialMonth, account, guestName }: { initialMonth
         <section id="extras">
           <Step number={2}>Guests & extras</Step>
           <div className="panel flex flex-col justify-between gap-4">
-            <a href="#home" className="line rounded-2xl bg-accent p-4 text-sm font-medium text-primary">
+            <a href="#reservation" className="line rounded-2xl bg-accent p-4 text-sm font-medium text-primary">
               <span className="flex items-center gap-2"><UsersRound size={18}/>{counts.guestCount} {counts.guestCount === 1 ? "guest" : "guests"}</span>Change
             </a>
             <p className="muted">Includes {capacity.included} guests. Add up to {capacity.maximum - capacity.included} more at {pesos(addons.extraGuest.rate)} each.</p>

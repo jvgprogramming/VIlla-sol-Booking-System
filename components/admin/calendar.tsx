@@ -23,7 +23,7 @@ export default function Calendar({ blocks, rows, month, open }: Props) {
     <section className="panel space-y-4">
       <h2 className="heading">Master calendar</h2>
       <p className="muted">Drag an upcoming stay to review a new date, or open it and choose Reschedule.</p>
-      {blocks.map(block => <Link key={block.id} href="/admin/maintenance" className="block rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 wrap-anywhere">
+      {blocks.map(block => <Link key={block.id} href="/admin/maintenance" className="block rounded-lg border pending p-3 text-sm wrap-anywhere">
         <strong>Closed · {block.start} through {shiftDate(block.end,-1)}</strong> · {block.reason}
       </Link>)}
       <div className="hidden min-h-[34rem] md:block">
@@ -37,12 +37,12 @@ export default function Calendar({ blocks, rows, month, open }: Props) {
             revert();
             if (booking && date) open(booking, date);
           }}
-          events={[...blocks.map(b => ({ id: b.id, start: b.start, end: b.end, allDay: true, startEditable: false, title: "Closed", color: "#92400e" })), ...stays.map(({ b, start, end }) => ({
+          events={[...blocks.map(b => ({ id: b.id, start: b.start, end: b.end, allDay: true, startEditable: false, title: "Closed", color: "var(--pending-bg)" })), ...stays.map(({ b, start, end }) => ({
             startEditable: activityState(b).movable && !activityState(b).request, id: b.id, title: b.guest_name, start, end, allDay: true, backgroundColor: "transparent", borderColor: "transparent",
           }))]}
           eventContent={({ event }) => {
             const b = byId.get(event.id);
-            if (!b) return <Link href="/admin/maintenance" className="block p-1 text-white">Closed</Link>;
+            if (!b) return <Link href="/admin/maintenance" className="block p-1 pending">Closed</Link>;
             return <button className={"block w-full rounded p-1.5 text-left text-xs whitespace-normal hover:underline " + b.status}
               onClick={() => open(b)}>
               <strong className="block wrap-anywhere">{b.guest_name}</strong>

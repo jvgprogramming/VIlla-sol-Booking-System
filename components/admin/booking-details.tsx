@@ -42,7 +42,7 @@ export default function BookingDetails({ booking, busy, mutate, proposed, onSave
           </>}
           {booking.status === "confirmed" && booking.arrived_at && <button className="cta" disabled={busy} onClick={() => mutate("depart",booking.id)}>Check out</button>}
           {booking.status === "confirmed" && !booking.arrived_at && booking.can_complete && <button className="cta" disabled={busy} onClick={() => mutate("complete",booking.id)}>Complete stay</button>}
-          {!booking.arrived_at && ["pending","confirmed"].includes(booking.status) && <button className="control text-red-800" disabled={busy} onClick={() => mutate("cancel",booking.id)}>Cancel booking</button>}
+          {!booking.arrived_at && ["pending","confirmed"].includes(booking.status) && <button className="control text-(--danger)" disabled={busy} onClick={() => mutate("cancel",booking.id)}>Cancel booking</button>}
         </div>
       </div></div>;
 }

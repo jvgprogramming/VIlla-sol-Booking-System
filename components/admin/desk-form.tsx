@@ -86,7 +86,7 @@ export function DeskForm({ today }: { today: string }) {
           <option value="cash">Cash</option><option value="gcash">GCash</option><option value="bank_transfer">Bank transfer</option>
         </select></label>
         <p className="muted">Record payments separately in booking details after receiving funds.</p>
-        {error && <p className="text-sm text-red-800" role="alert">{error}</p>}
+        {error && <p className="text-sm text-(--danger)" role="alert">{error}</p>}
         <button className="cta w-full" disabled={!price}>{busy ? "Saving…" : "Review booking"}</button>
       </aside>
     </fieldset>

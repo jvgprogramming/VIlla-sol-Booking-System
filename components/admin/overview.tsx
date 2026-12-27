@@ -28,11 +28,11 @@ function Occupancy({ metrics: m }: { metrics: Metrics }) {
     <p className="sol-caption">{monthTitle(m.month)}</p>
     <div className="sol-meter">
       <svg viewBox="0 0 200 110" aria-hidden="true">
-        <defs><linearGradient id="sol-meter-ink"><stop stopColor="#aac4b7"/><stop offset="1" stopColor="#315847"/></linearGradient></defs>
-        <path d="M17 99a83 83 0 0 1 166 0" fill="none" stroke="#e7efeb" strokeWidth="27"/>
+        <defs><linearGradient id="sol-meter-ink"><stop stopColor="var(--plot-mid)"/><stop offset="1" stopColor="var(--plot)"/></linearGradient></defs>
+        <path d="M17 99a83 83 0 0 1 166 0" fill="none" stroke="var(--track)" strokeWidth="27"/>
         <path d="M17 99a83 83 0 0 1 166 0" fill="none" stroke="url(#sol-meter-ink)" strokeWidth="27"
           pathLength="100" strokeDasharray="100" strokeDashoffset={100-pct}/>
-        <path d="M4 99h34" stroke="#274c3e" strokeWidth="3" strokeLinecap="round"
+        <path d="M4 99h34" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round"
           style={{transformOrigin:"100px 99px",transform:"rotate("+pct*1.8+"deg)"}}/>
       </svg>
       <strong>{Number(pct.toFixed(1))}%</strong>

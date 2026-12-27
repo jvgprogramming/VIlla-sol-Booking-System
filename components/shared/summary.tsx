@@ -16,7 +16,7 @@ export function Summary({ booking: b }: { booking: Booking }) {
     <div className="line pt-2"><span>Base rate</span>{pesos(b.base_rate_centavos)}</div>
     {b.extras.map(e => <div key={e.name} className="line"><span>{e.name} × {e.quantity}</span>{pesos(e.total)}</div>)}
     <TransactionTotals total={b.total_amount_centavos} deposit={b.downpayment_centavos} paid={paid} cancelled={b.status === "cancelled"}/>
-    {payments.map(p => <div key={p.id} className="rounded-xl border border-teal-200 bg-teal-50 p-3 text-teal-950 shadow-sm">
+    {payments.map(p => <div key={p.id} className="rounded-xl border payment-entry p-3">
       <p className="line font-medium"><span>{p.kind === "deposit" ? "Deposit" : "Balance"} receipt #{p.id}</span>{pesos(p.amount_centavos!)}</p>
       <p className="muted">{manila(new Date(p.created_at))} · Manila</p>
     </div>)}

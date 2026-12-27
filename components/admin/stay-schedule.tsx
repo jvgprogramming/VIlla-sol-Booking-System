@@ -35,7 +35,7 @@ export function StaySchedule({ rows, month, days, today, open, busy, children }:
       <div role="group" aria-label="Schedule period" className="flex rounded-lg bg-background p-1 max-sm:w-full">
         {periods.map(label => <button key={label} type="button" aria-pressed={label === period}
           onClick={() => setPeriod(label)}
-          className="min-h-9 grow rounded-md px-4 text-sm font-medium text-muted-foreground aria-pressed:bg-white aria-pressed:text-foreground aria-pressed:shadow-sm sm:px-5">
+          className="min-h-9 grow rounded-md px-4 text-sm font-medium text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-primary sm:px-5">
           {label}
         </button>)}
       </div>

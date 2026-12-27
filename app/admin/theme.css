@@ -1,0 +1,141 @@
+/* The admin shell owns the preference. The document also hosts native controls,
+   the scrollbar, drag mirrors and Sonner notifications outside the shell. */
+:root:has(.admin-shell:not([data-inactive])) {
+  color-scheme: light dark;
+  --canvas: light-dark(#efefea, #101815);
+  --surface: light-dark(#ffffff, #192420);
+  --inset: light-dark(#f5f6f3, #14201c);
+  --raised: light-dark(#ffffff, #23312b);
+  --overlay: light-dark(#ffffff, #263630);
+  --ink: light-dark(#19251f, #e3ede7);
+  --quiet: light-dark(#505e57, #afc2b8);
+  --line: light-dark(#dce4de, #384a41);
+  --control-line: light-dark(#76847b, #7f998c);
+  --pine: light-dark(#315849, #a0d8ba);
+  --fog: light-dark(#e7efe9, #294137);
+  --action: light-dark(#284d3f, #a2ceba);
+  --action-hover: light-dark(#18352b, #bae0cb);
+  --on-action: light-dark(#ffffff, #112d21);
+  --focus: light-dark(#894409, #f4c78b);
+  --danger: light-dark(#9a322c, #ffb0a4);
+  --danger-fill: light-dark(#922e27, #edafa2);
+  --on-danger: light-dark(#ffffff, #401913);
+  --error-surface: light-dark(#feece9, #482b29);
+  --confirmed-bg: light-dark(#dcf6e7, #214537);
+  --confirmed-text: light-dark(#13543b, #a4e3c1);
+  --pending-bg: light-dark(#fbefda, #443722);
+  --pending-text: light-dark(#754b13, #f1cd93);
+  --completed-bg: light-dark(#e3edff, #263c52);
+  --completed-text: light-dark(#204b81, #b4d7fa);
+  --cancelled-bg: light-dark(#eaeae6, #373b39);
+  --cancelled-text: light-dark(#424841, #d4d9d4);
+  --plot: light-dark(#315847, #a3d7bd);
+  --plot-mid: light-dark(#517866, #79b497);
+  --track: light-dark(#e3eee7, #31483e);
+  --photo-base: #203f34;
+  --photo-text: #f6faf7;
+  --photo-shade: linear-gradient(60deg, #091f19f5, #091f19a8 45%, #091f1910);
+  --house: linear-gradient(120deg, light-dark(#446957, #305341), light-dark(#254737, #203d33));
+  --avatar: radial-gradient(circle at 75% 25%, var(--pending-bg), transparent 65%),
+    linear-gradient(135deg, var(--fog), light-dark(#b1d2c2, #355949));
+  --lift: inset 0 0 0 1px var(--line);
+  --scrim: light-dark(#081c16a6, #07100dd9);
+  background: var(--canvas);
+}
+
+:root:has(.admin-shell:not([data-inactive])[data-theme="dark"]) { color-scheme: dark; }
+:root:has(.admin-shell:not([data-inactive])[data-theme="light"]) { color-scheme: light; }
+@media print { :root:has(.admin-shell:not([data-inactive])) { color-scheme: light !important; } }
+
+body:has(.admin-shell:not([data-inactive])) { background:var(--canvas); }
+.admin-shell {
+  --forest: var(--pine);
+  --sand: var(--plot-mid);
+  --ivory: var(--inset);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-muted-foreground: var(--quiet);
+  --color-border: var(--line);
+  --color-accent: var(--fog);
+  --color-red-800: var(--danger);
+  --color-card-foreground: var(--ink);
+  --color-accent-foreground: var(--ink);
+}
+.theme-picker select {
+  position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;
+  background:var(--raised); color:var(--ink);
+}
+.theme-picker svg { display:none; }
+.admin-shell[data-theme="dark"] [data-mode="dark"],
+.admin-shell[data-theme="light"] [data-mode="light"],
+.admin-shell:not([data-theme="dark"],[data-theme="light"]) [data-mode="system"] { display:block; }
+.admin-shell :focus-visible, .theme-picker:focus-within {
+  outline:3px solid var(--focus); outline-offset:2px; box-shadow:0 0 0 2px var(--surface);
+}
+.admin-shell :is(.control,.field) {
+  background-color:var(--raised); border-color:var(--control-line); box-shadow:none;
+}
+.admin-shell :is(.control,.field):enabled:hover, .admin-shell a.control:hover,
+.admin-shell select.field:enabled:focus-visible { background-color:var(--fog); border-color:var(--pine); }
+.admin-shell select.field { appearance:auto; background-image:none; padding-right:.75rem; }
+.admin-shell :is(input,select,textarea) { accent-color:var(--pine); }
+.admin-shell ::placeholder { color:var(--quiet); opacity:1; }
+.admin-shell :is(button,input,select,textarea):disabled {
+  opacity:1; background:var(--inset); color:var(--quiet); border-color:var(--line); cursor:not-allowed;
+}
+.admin-shell .surface { background:var(--surface); box-shadow:var(--lift); }
+.admin-shell dialog.panel { background:var(--overlay); color:var(--ink); box-shadow:var(--lift); }
+.admin-shell dialog::backdrop { background:var(--scrim); }
+.admin-shell .transaction-dialog .cta.danger:enabled { background:var(--danger-fill); color:var(--on-danger); }
+.admin-shell .transaction-totals { background:var(--house); color:var(--photo-text); box-shadow:none; }
+.admin-shell .transaction-totals .deposit-amount { background:var(--pending-bg); color:var(--pending-text); }
+.admin-shell .payment-entry { background:var(--fog); color:var(--ink); border-color:var(--line); box-shadow:none; }
+.admin-shell .payment-entry .muted { color:inherit; }
+.admin-shell .fc {
+  --fc-page-bg-color:var(--overlay);
+  --fc-neutral-bg-color:var(--inset);
+  --fc-neutral-text-color:var(--quiet);
+  --fc-border-color:var(--line);
+  --fc-today-bg-color:var(--fog);
+  --fc-highlight-color:var(--track);
+  --fc-event-text-color:var(--ink);
+  --fc-event-bg-color:var(--fog);
+  --fc-event-border-color:var(--line);
+  --fc-more-link-bg-color:var(--fog);
+  --fc-more-link-text-color:var(--pine);
+}
+.admin-shell .fc .fc-popover { background:var(--overlay); box-shadow:var(--lift); }
+.admin-shell .fc .fc-popover-close { opacity:1; }
+.admin-shell .fc .fc-day-today .fc-daygrid-day-number { font-weight:700; text-decoration:underline; }
+.admin-shell .fc button:focus-visible { outline-offset:-3px; }
+:is(.admin-shell,.fc-event-mirror) .confirmed { background:var(--confirmed-bg); color:var(--confirmed-text); }
+:is(.admin-shell,.fc-event-mirror) .pending { background:var(--pending-bg); color:var(--pending-text); }
+:is(.admin-shell,.fc-event-mirror) .completed { background:var(--completed-bg); color:var(--completed-text); }
+:is(.admin-shell,.fc-event-mirror) .cancelled { background:var(--cancelled-bg); color:var(--cancelled-text); }
+.admin-shell .stay-block { border-color:currentColor; }
+.admin-shell .sol-search { outline:1px solid var(--control-line); }
+.admin-shell .sol-search:focus-within { outline:3px solid var(--focus); }
+.admin-shell .sol-villa a { border:1px solid var(--control-line); }
+.admin-shell .sol-plot .recharts-legend-item-text { color:var(--quiet); }
+.admin-shell .sol-plot .recharts-tooltip-wrapper { z-index:2; }
+@media (forced-colors:active) {
+  .theme-picker:focus-within, .admin-shell :focus-visible { outline-color:Highlight; }
+  .admin-shell [aria-current], .admin-shell [aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-3px; }
+}
+body:has(.admin-shell:not([data-inactive])) [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg:var(--overlay); --normal-text:var(--ink); --normal-border:var(--line);
+  --success-bg:var(--confirmed-bg); --success-text:var(--confirmed-text); --success-border:var(--confirmed-text);
+  --info-bg:var(--completed-bg); --info-text:var(--completed-text); --info-border:var(--completed-text);
+  --warning-bg:var(--pending-bg); --warning-text:var(--pending-text); --warning-border:var(--pending-text);
+  --error-bg:var(--error-surface); --error-text:var(--danger); --error-border:var(--danger);
+}
+body:has(.admin-shell:not([data-inactive])) [data-sonner-toast][data-styled="true"] { box-shadow:none; }
+@media (max-width:900px) {
+  /* Keep the theme picker and More button reachable during notifications. */
+  body:has(.admin-shell:not([data-inactive])) [data-sonner-toaster][data-y-position="top"] {
+    top:calc(5.5rem + env(safe-area-inset-top));
+  }
+  body:has(.admin-shell:not([data-inactive]) .admin-rail[data-expanded="true"]) [data-sonner-toaster][data-y-position="top"] {
+    top:calc(12.5rem + env(safe-area-inset-top));
+  }
+}

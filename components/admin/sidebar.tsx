@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Ellipsis, X, CalendarDays, LayoutGrid, BookOpen, CalendarPlus, Wrench, Users, House, UserCheck, CircleUserRound } from "lucide-react";
+import { ThemePicker } from "./theme-picker";
 import { Brand } from "@/components/shared/brand";
 import { SignOutButton } from "@/components/shared/sign-out-button";
 
@@ -39,6 +40,7 @@ export function Sidebar({ children }: { children: ReactNode }) {
       </button>
       {children}
       <div className="rail-spacer"/>
+      <ThemePicker/>
       <Link href="/" className="rail-item" aria-label="Guest view" data-tip="Guest view"><House/><span className="rail-label">Guest view</span></Link>
       <Link href="/account" className="rail-item" aria-label="My account" data-tip="My account"><CircleUserRound/><span className="rail-label">Account</span></Link>
       <SignOutButton compact/>

@@ -31,7 +31,7 @@ export function BlockForm({ today }: { today: string }) {
         onChange={e => { setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }}/></label>
       <label>Last day<input className="field mt-1" required type="date" min={start} value={end} onChange={e => setEnd(e.target.value)}/></label>
       <label className="sm:col-span-2">Reason · staff only<input required className="field mt-1" maxLength={160} value={reason} placeholder="Pool cleaning" onChange={e => setReason(e.target.value)}/></label>
-      {error && <p role="alert" className="text-red-800 sm:col-span-2">{error}</p>}
+      {error && <p role="alert" className="text-(--danger) sm:col-span-2">{error}</p>}
       <button className="cta justify-self-start" disabled={!reason.trim()}>{busy ? "Saving…" : "Review block"}</button>
     </fieldset>
     {confirm && <Confirmation title="Close the villa?" action="Block dates" onBack={() => setConfirm(false)} onConfirm={save}>

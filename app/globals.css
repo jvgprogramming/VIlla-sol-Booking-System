@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-foreground: #101920;
+  --color-card: white;
+  --color-muted-foreground: #52616b;
+  --color-border: #dee6ea;
+  --color-accent: #dcf6f3;
+}
+
 @theme inline {
   --color-background: var(--ivory);
-  --color-foreground: #101920;
   --color-primary: var(--forest);
   --color-primary-foreground: white;
   --color-secondary: var(--sand);
   --color-secondary-foreground: #101920;
-  --color-card: white;
   --color-card-foreground: #101920;
-  --color-muted-foreground: #52616b;
   --color-ring: var(--forest);
-  --color-border: #dee6ea;
-  --color-accent: #dcf6f3;
   --color-accent-foreground: #101920;
   --font-sans: "Inter Variable", "Segoe UI", sans-serif;
 }
@@ -51,38 +54,17 @@
   .booking-grid > section { @apply flex min-w-0 flex-col; }
   .booking-grid > section > :is(.surface, .panel) { @apply grow; }
   .resort-home header .control { @apply md:max-lg:px-3 md:max-lg:text-xs; }
-  /* The photo spans the caption and booking controls. Streaming the form never replaces it. */
-  .booking-content {
-    --landing-gap: clamp(1.5rem, 5svh, 4rem);
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr max-content auto;
-  }
-  /* Size both rows together so the card can grow on narrow screens. */
-  .booking-content::before {
-    content: "";
-    grid-area: 1 / 1 / 3;
-    min-height: 100svh;
-    pointer-events: none;
-  }
   .landing {
-    --base: #062629;
     position: relative;
-    grid-area: 1 / 1 / 3;
-    display: grid;
-    grid-template-rows: subgrid;
-    margin-inline: calc(50% - 50cqw);
     overflow: hidden;
-    background: var(--base);
+    background: #062629;
     view-timeline-name: --landscape;
   }
   .resort-hero {
     display: flex;
     align-items: end;
-    grid-row: 1;
-    min-height: 21rem;
-    padding-bottom: 1.25rem;
+    min-height: clamp(21rem, min(88svh, 112vw), 62rem);
+    padding-bottom: clamp(1.5rem, 5svh, 4rem);
   }
   .hero-depth, .landing::after { position: absolute; inset: 0; }
   .hero-depth { container-type: size; }
@@ -105,23 +87,7 @@
   .resort-home main { container-type: inline-size; }
   .quick-placeholder { height: 17rem; }
   @media (min-width: 1024px) { .quick-placeholder { height: 6.5rem; } }
-  .quick-card { grid-area: 2 / 1; margin-bottom: var(--landing-gap); @apply relative z-1 grid text-foreground min-w-0 grid-cols-2 items-center gap-2 rounded-[1.75rem] bg-white p-4 lg:grid-cols-[1.15fr_1fr_1fr_.9fr_1.15fr] lg:gap-3 lg:p-5; box-shadow: 0 12px 32px #08384212; }
-  @media (max-width: 1023px), (max-aspect-ratio: 9/10) {
-    .booking-content { --landing-gap: 1.5rem; }
-    .resort-hero { position: relative; min-height: 17rem; padding-bottom: 1rem; }
-    .hero-depth, .resort-hero::after { height: min(112vw, calc(100% + 6rem)); }
-    .landing::after { display: none; }
-    .resort-hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(#021a21c9, transparent 27%, transparent 50%, var(--base));
-      pointer-events: none;
-    }
-  }
-  @media (max-width: 767px) {
-    .booking-content { --landing-gap: calc(4.75rem + max(.5rem, env(safe-area-inset-bottom))); }
-  }
+  .quick-card { margin-bottom: 2rem; @apply relative z-1 grid text-foreground min-w-0 grid-cols-2 items-center gap-2 rounded-[1.75rem] bg-white p-4 lg:grid-cols-[1.15fr_1fr_1fr_.9fr_1.15fr] lg:gap-3 lg:p-5; box-shadow: 0 12px 32px #08384212; }
   .quick-field { @apply relative grid min-h-14 min-w-0 content-center gap-0.5 rounded-2xl border border-[#e2e8eb] px-2.5 text-[13px] font-medium hover:border-primary focus-within:border-primary min-[370px]:text-sm lg:min-h-16 lg:px-4 lg:text-base; }
   .quick-field > small { @apply text-xs font-normal text-muted-foreground; }
   .quick-field select { @apply absolute inset-0 h-full w-full cursor-pointer opacity-0; }
@@ -131,31 +97,27 @@
   .perforation::before, .perforation::after { content: ""; position: absolute; top: -.68rem; width: 1.3rem; height: 1.3rem; background: var(--ivory); border-radius: 50%; }
   .perforation::before { left: -1.65rem; }
   .perforation::after { right: -1.65rem; }
-  .admin-shell { @apply bg-white; }
+  .payment-entry { @apply border-teal-200 bg-teal-50 text-teal-950 shadow-sm; }
   .admin-shell .nav-mark::before { left: -1.25rem; @apply bg-primary; }
   .admin-shell :is(.field, .control, .cta) { @apply rounded-lg; }
   .admin-shell .field { @apply border-border shadow-xs hover:border-primary; }
   .admin-shell .panel { @apply rounded-2xl border shadow-xs; }
   .schedule-scroll {
     --label-width: clamp(9.75rem, 15vw, 14rem);
-    @apply overflow-x-auto rounded-2xl border bg-white;
+    @apply overflow-x-auto rounded-2xl border bg-card;
     scroll-padding-inline-start: var(--label-width);
   }
   .schedule-grid {
     display: grid;
     grid-template-columns: var(--label-width) repeat(var(--date-count), minmax(7.5rem, 1fr));
   }
-  .schedule-label { @apply sticky left-0 z-10 w-[var(--label-width)] bg-white; }
+  .schedule-label { @apply sticky left-0 z-10 w-[var(--label-width)] bg-card; }
   .schedule-grid summary .schedule-label { @apply bg-background; }
   .schedule-grid summary::-webkit-details-marker { display: none; }
   .schedule-grid details:not([open]) svg { transform: rotate(180deg); }
   .schedule-grid details[open]::details-content { display: contents; }
-  .schedule-lines { background-image: linear-gradient(to right, #dee6ea 1px, transparent 1px); }
+  .schedule-lines { background-image: linear-gradient(to right, var(--color-border) 1px, transparent 1px); }
   .stay-block { grid-column: var(--stay-column); grid-row: 1; @apply relative mx-1.5 my-2 min-w-0 rounded-lg border-l-2 px-2 py-1.5 text-left hover:ring-1 hover:ring-current focus-visible:-outline-offset-2; }
-  .stay-block.confirmed { @apply border-emerald-500 bg-emerald-50; }
-  .stay-block.pending { @apply border-amber-500 bg-amber-50; }
-  .stay-block.cancelled { @apply border-stone-400 bg-stone-100; }
-  .stay-block.completed { @apply border-blue-500 bg-blue-50; }
   @media (max-width: 1023px) {
     .admin-shell .nav-mark::before { display: none; }
     .schedule-scroll { --label-width: 8rem; }
@@ -197,7 +159,7 @@
   .pending { @apply bg-amber-100 text-amber-950; }
   .completed { @apply bg-blue-100 text-blue-900; }
   .cancelled { @apply bg-stone-200 text-stone-800; }
-  .fc { --fc-today-bg-color: #ecfbfa; --fc-border-color: #dee6ea; }
+
   .fc .fc-col-header-cell { @apply bg-accent py-2 text-sm; }
   .fc .fc-daygrid-day-number { @apply px-2 text-sm; }
   .fc button:focus-visible { outline-offset: -3px; }
@@ -222,8 +184,42 @@ body [data-sonner-toast] [data-title] { font-weight: 600; }
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(.resort-home), .ticket-strip { scroll-behavior: smooth; }
-  @keyframes arrive { from { transform: translateY(14px); } }
+  .hero-landscape { animation: shade 850ms ease-out; }
+  .resort-home > header > * { animation: shade 620ms ease-out backwards; }
+  .resort-home > header > nav { animation-delay: 100ms; }
+  .hero-caption > p { animation: fade-up 620ms var(--ease-control) 60ms backwards; }
+  .hero-caption > a { animation: fade-up 720ms var(--ease-control) 160ms backwards; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   @supports (animation-timeline: view()) {
+    /* A fixed scroll distance keeps short labels and long paragraphs at the same pace. */
+    .resort-home :where(.scroll-fade, .fade-children > :not(.fade-children), footer):not(:focus-within) {
+      animation: fade-up ease-out both;
+      animation-timeline: view();
+      animation-range: entry var(--fade-offset, 0px) entry calc(var(--fade-offset, 0px) + 110px);
+    }
+    .resort-home footer:not(:focus-within) {
+      animation-name: shade;
+      animation-range: entry 0% entry 75%;
+    }
+    /* Keep controls legible and stationary as soon as they enter the viewport. */
+    .resort-home #reservation :where(
+      .quick-card > *, #stays > *, .step, #dates > .surface,
+      #extras .panel > *, .portal-stack section > :not([role="alert"]), #stay-summary
+    ):not(:focus-within) {
+      animation: booking-fade ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 90px;
+    }
+    @keyframes booking-fade {
+      from { opacity: .35; }
+    }
+    .resort-home .scroll-fade[data-panorama] {
+      animation-name: shade;
+      animation-range: entry 0% entry 32%;
+    }
     /* Move only on scroll, with the lettering behind the ridge. */
     .hero-depth, .hero-lettering {
       animation: drift linear both;
@@ -234,11 +230,6 @@ body [data-sonner-toast] [data-title] { font-weight: 600; }
     @media (max-width: 1023px), (max-aspect-ratio: 9/10) { .hero-depth { animation: none; } }
     @keyframes drift { to { transform: translateY(15%); } }
     @keyframes sink { to { transform: translateY(19%); opacity: .35; } }
-    .resort-home .booking-grid {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 18%;
-    }
   }
   :is(.control, .cta, button[aria-pressed], .quick-card a) {
     transition: transform var(--press) var(--ease-control), opacity var(--press) var(--ease-control);

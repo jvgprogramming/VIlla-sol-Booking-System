@@ -34,9 +34,9 @@ export function OperationButton({ kind, id, description }: {
     });
   }
   return <div>
-    <button className={danger ? "control text-red-800" : "control"} disabled={busy}
+    <button className={danger ? "control text-(--danger)" : "control"} disabled={busy}
       onClick={() => setReview(true)}>{busy ? "Saving…" : label}</button>
-    {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+    {error && <p role="alert" className="text-sm text-(--danger)">{error}</p>}
     {review && <Confirmation title={label + "?"} action={label} danger={danger} disabled={busy}
       onConfirm={confirm} onBack={() => setReview(false)}>
       <p className="wrap-anywhere">{description}</p>

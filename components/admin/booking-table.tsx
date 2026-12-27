@@ -119,7 +119,7 @@ export const BookingTable = memo(function BookingTable({ rows, open, approve, bu
   return <section ref={section} tabIndex={-1} aria-label="All bookings" className="min-w-0">
     <Toolbar filters={filters} filtered={filtered} counts={counts} schedule={schedule} open={open} busy={busy}/>
     <span className="sr-only" role="status">{matches.length} bookings. Page {page} of {pages}.</span>
-    {matches.length === 0 ? <div className="grid justify-items-center gap-3 rounded-3xl bg-white py-12 text-center">
+    {matches.length === 0 ? <div className="grid justify-items-center gap-3 rounded-3xl bg-card py-12 text-center">
         <SearchX className="text-muted-foreground"/>
         {rows.length ? <><p>No matches. Try another guest or status.</p>
           <button className="control" onClick={() => {
@@ -147,7 +147,7 @@ export const BookingTable = memo(function BookingTable({ rows, open, approve, bu
 type RowProps = Omit<Props, "rows"> & { booking: Booking };
 
 const BookingRow = memo(function BookingRow({ booking: b, open, approve, busy }: RowProps) {
-  return <tr className="grid grid-cols-2 items-center gap-3 bg-white p-4 max-xl:overflow-hidden max-xl:rounded-xl max-xl:border sm:grid-cols-3 xl:table-row xl:[&>td]:border-t xl:hover:bg-[#f7fbfb] [&>td]:min-w-0 xl:[&>td]:px-3 xl:[&>td]:py-3">
+  return <tr className="grid grid-cols-2 items-center gap-3 bg-card p-4 max-xl:overflow-hidden max-xl:rounded-xl max-xl:border sm:grid-cols-3 xl:table-row xl:[&>td]:border-t xl:hover:bg-accent [&>td]:min-w-0 xl:[&>td]:px-3 xl:[&>td]:py-3">
     <td className="col-span-2 wrap-anywhere max-sm:border-b max-sm:border-dashed max-sm:pb-3 sm:col-span-1 xl:max-w-60"><div className="flex items-center gap-3">
       <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-primary">{b.guest_name.split(/\s+/).slice(0,2).map(s => s[0]).join("").toUpperCase()}</span>
       <div><strong className="font-semibold">{b.guest_name}</strong><span className="muted block text-xs">{b.reference_id}</span>{activityState(b).request && <span className="block text-xs font-medium text-primary">Date change requested</span>}</div>

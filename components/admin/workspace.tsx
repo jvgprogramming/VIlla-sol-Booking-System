@@ -134,7 +134,7 @@ export function Workspace({ name, email, selectedMonth, blocks, view, role, toda
         </div>}
       {!overview && <Link className="cta" href="/admin/new">New booking</Link>}
     </header>
-    {busy && <p role="status" className="fixed right-5 bottom-5 z-20 rounded-lg bg-foreground px-4 py-3 text-sm text-white shadow-md">Updating…</p>}
+    {busy && <p role="status" className="fixed right-5 bottom-5 z-20 rounded-lg bg-(--overlay) border px-4 py-3 text-sm">Updating…</p>}
     {error && !selected && <SaveError message={error}/>}
     {overview && m && <Overview metrics={m} role={role} name={displayName} email={email} desk={desk} today={today} open={open}/>}
     {view === "Calendar" ? <Calendar blocks={blocks} rows={rows} month={selectedMonth} open={open}/> :
@@ -177,7 +177,7 @@ export function Workspace({ name, email, selectedMonth, blocks, view, role, toda
 
 function SaveError({ message }: { message: string }) {
   // Reload the authoritative status before allowing a potentially ambiguous retry.
-  return <div role="alert" className="line flex-wrap text-red-800">{message}
+  return <div role="alert" className="line flex-wrap text-(--danger)">{message}
     <button className="control" onClick={() => location.reload()}>Refresh bookings</button>
   </div>;
 }

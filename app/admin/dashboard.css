@@ -1,19 +1,16 @@
 .admin-shell {
-  --pine:#315849; --fog:#e7efe9; --ink:#19251f; --quiet:#5c6863;
-  --forest:var(--pine); --sand:#aec9b6; --ivory:#f5f6f3;
   --edge:clamp(16px,3vw,52px); --gutter:clamp(12px,1.35vw,22px);
-  --lift:0 2px 4px #20372a04,0 8px 26px #20372a04;
   --spring:cubic-bezier(.18,.89,.28,1.13);
-  min-height:100svh; background:#efefea; color:var(--ink);
+  min-height:100svh; background:var(--canvas); color:var(--ink);
   display:grid; grid-template-columns:64px minmax(0,1370px); justify-content:center;
   gap:clamp(18px,2.25vw,40px); padding:var(--edge); padding-top:clamp(22px,2.4vw,44px);
 }
 .admin-main { min-width:0; }
-.admin-shell .panel, .admin-shell [aria-label="All bookings"] { border:0; background:white; box-shadow:var(--lift); border-radius:22px; }
+.admin-shell .panel, .admin-shell [aria-label="All bookings"] { border:0; background:var(--surface); box-shadow:var(--lift); border-radius:22px; }
 .admin-shell [aria-label="All bookings"] { padding:clamp(12px,1.5vw,24px); margin-top:var(--gutter); }
 .admin-shell :is(.control,.cta,.field) { border-radius:14px }
-.admin-shell .cta { background:var(--pine) }
-.admin-shell .cta:hover { background:#18352b }
+.admin-shell .cta { background:var(--action); color:var(--on-action) }
+.admin-shell .cta:hover { background:var(--action-hover) }
 .admin-shell .heading { font-size:1.25rem }
 .admin-shell .page-title { font-size:1.75rem }
 .admin-aside { min-width:0 }
@@ -22,57 +19,57 @@
 .rail-sun svg { width:52px; height:52px }
 .admin-rail {
   position:sticky; top:20px; z-index:30; display:flex; flex-direction:column; align-items:center;
-  padding:9px; border-radius:38px; background:white; gap:7px; box-shadow:var(--lift);
-  height:clamp(550px,calc(100svh - 165px),682px);
+  padding:9px; border-radius:38px; background:var(--surface); gap:7px; box-shadow:var(--lift);
+  height:clamp(608px,calc(100svh - 165px),682px);
 }
 .rail-spacer { flex:1 }
-.rail-item { position:relative; flex:none; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; color:#3a463f }
+.rail-item { position:relative; flex:none; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; color:var(--ink) }
 .rail-item svg { width:21px; height:21px; stroke-width:1.65 }
 .rail-item:hover { background:var(--fog) }
-.rail-item[aria-current] { background:#1b221f; color:white; box-shadow:0 4px 10px #1b221f20 }
+.rail-item[aria-current] { background:var(--action); color:var(--on-action); box-shadow:none }
 .rail-item[aria-current] svg { stroke-width:2.1 }
 .rail-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-.rail-count { position:absolute; right:0; top:0; background:#923d2b; color:white; border-radius:12px; padding:1px 5px; font-size:11px }
+.rail-count { position:absolute; right:0; top:0; background:var(--danger-fill); color:var(--on-danger); border-radius:12px; padding:1px 5px; font-size:11px }
 .sol-header { display:flex; align-items:center; gap:12px; min-height:64px; margin-bottom:28px }
 .sol-greeting { margin-right:auto; min-width:0 }
 .sol-greeting h1 { font-size:clamp(24px,2.1vw,33px); font-weight:550; letter-spacing:-.05em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
-.sol-greeting p { color:#505b55; font-size:14px; margin-top:5px }
-.sol-search,.sol-bell,.sol-period { display:flex; align-items:center; border-radius:40px; background:white; padding:4px; box-shadow:var(--lift); height:50px }
+.sol-greeting p { color:var(--quiet); font-size:14px; margin-top:5px }
+.sol-search,.sol-bell,.sol-period { display:flex; align-items:center; border-radius:40px; background:var(--surface); padding:4px; box-shadow:var(--lift); height:50px }
 .sol-search { width:clamp(230px,23vw,355px); padding-left:18px; gap:4px }
-.sol-search:focus-within { outline:2px solid var(--pine); outline-offset:2px }
+.sol-search:focus-within { outline-offset:2px }
 .sol-search input { min-width:0; flex:1; font-size:13px; outline:none; box-shadow:none }
 .sol-search input::placeholder { color:var(--quiet) }
 .sol-search button,.sol-bell { position:relative; display:grid; place-items:center; width:50px; flex:none }
-.sol-search button { background:#1b221f; color:white; height:42px; width:42px; border-radius:50% }
-.sol-bell i { position:absolute; top:11px; right:12px; width:10px; height:10px; border:2px solid white; border-radius:50%; background:#c35a43 }
+.sol-search button { background:var(--action); color:var(--on-action); height:42px; width:42px; border-radius:50% }
+.sol-bell i { position:absolute; top:11px; right:12px; width:10px; height:10px; border:2px solid var(--surface); border-radius:50%; background:var(--danger) }
 .sol-period .control { border-radius:50%; padding:0 }
 .sol-board,.sol-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gutter) }
 .sol-stats { grid-column:1/-1 }
 .sol-tile {
-  min-width:0; border-radius:22px; background:#fff; box-shadow:var(--lift);
+  min-width:0; border-radius:22px; background:var(--surface); box-shadow:var(--lift);
   padding:clamp(18px,1.6vw,26px); font-variant-numeric:tabular-nums;
 }
 .sol-tile h2 { font-weight:610; font-size:18px; line-height:1.25; letter-spacing:-.035em }
 .sol-caption { color:var(--quiet); font-size:13px; margin-top:6px; line-height:1.45 }
-.sol-tag { display:inline-flex; align-items:center; gap:6px; color:var(--pine); background:#edf4ef; border-radius:24px; padding:5px 11px; font-size:12px; font-weight:550; white-space:nowrap }
+.sol-tag { display:inline-flex; align-items:center; gap:6px; color:var(--pine); background:var(--fog); border-radius:24px; padding:5px 11px; font-size:12px; font-weight:550; white-space:nowrap }
 .sol-stat { display:flex; align-items:center; gap:clamp(10px,1vw,18px); min-height:106px; padding:clamp(14px,1.45vw,23px) }
 .sol-stat span,.sol-stat small { display:block; color:var(--quiet); font-size:clamp(12px,1vw,14px); letter-spacing:-.01em }
 .sol-stat strong { display:block; margin-top:5px; font-size:clamp(21px,1.95vw,29px); font-weight:620; line-height:1.1; letter-spacing:-.045em; overflow-wrap:anywhere }
 .sol-stat > i { display:grid; place-items:center; background:var(--fog); color:var(--pine); width:clamp(40px,3.6vw,56px); aspect-ratio:1; border-radius:50%; flex:none }
 .sol-stat > i svg { stroke-width:1.55; width:22px }
-.sol-stat:nth-child(3) > i { color:#8a6834; background:#f6eedd }
+.sol-stat:nth-child(3) > i { color:var(--pending-text); background:var(--pending-bg) }
 .sol-bars { display:flex; gap:5px; height:41px; margin-left:auto }
-.sol-bars i { display:flex; background:#e3eee7; width:5px; border-radius:4px; overflow:hidden }
-.sol-bars b { width:100%; background:#527462; transform-origin:bottom; border-radius:4px }
-.sol-house { background:linear-gradient(120deg,#608574,#2b5143); color:white; justify-content:space-between }
+.sol-bars i { display:flex; background:var(--track); width:5px; border-radius:4px; overflow:hidden }
+.sol-bars b { width:100%; background:var(--plot); transform-origin:bottom; border-radius:4px }
+.sol-house { background:var(--house); color:var(--photo-text); justify-content:space-between }
 .sol-house svg { opacity:.56 }
-.sol-house span,.sol-house small { color:white; opacity:.9 }
+.sol-house span,.sol-house small { color:var(--photo-text); opacity:1 }
 .sol-house small { display:inline; font-weight:450 }
 .sol-revenue,.sol-desk,.sol-villa { grid-column:span 2 }
 .sol-revenue { display:flex; flex-direction:column }
 .revenue-values { display:grid; grid-template-columns:1fr 1fr; margin:16px 0; gap:10px }
-.revenue-values div { padding:10px 14px; border-radius:13px; background:#f3f7f3; min-width:0 }
-.revenue-values div+div { background:#f6f6f4 }
+.revenue-values div { padding:10px 14px; border-radius:13px; background:var(--fog); min-width:0 }
+.revenue-values div+div { background:var(--inset) }
 .revenue-values small { display:block; color:var(--quiet); font-size:12px }
 .revenue-values strong { font-size:17px; font-weight:600; letter-spacing:-.03em; overflow-wrap:anywhere }
 .sol-plot { height:145px; margin-left:-6px; margin-top:auto }
@@ -80,30 +77,30 @@
 .sol-meter { margin:auto; position:relative; width:min(100%,220px); padding:22px 0 10px }
 .sol-meter strong { position:absolute; bottom:8%; left:50%; transform:translateX(-50%); font-size:clamp(21px,2vw,31px); font-weight:600; letter-spacing:-.055em }
 .sol-profile { text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center }
-.sol-avatar { display:grid; place-items:center; width:82px; height:82px; border-radius:50%; font-size:26px; font-weight:550; letter-spacing:-.055em; color:#365847; background:radial-gradient(circle at 75% 25%,#f9eed1,transparent 60%),linear-gradient(135deg,#e8e6d1,#b1d2c2); margin-bottom:15px }
+.sol-avatar { display:grid; place-items:center; width:82px; height:82px; border-radius:50%; font-size:26px; font-weight:550; letter-spacing:-.055em; color:var(--ink); background:var(--avatar); margin-bottom:15px }
 .sol-profile h2,.sol-profile p { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .sol-profile .sol-tag { margin-top:12px }
 .sol-profile a,.sol-more { display:flex; gap:6px; align-items:center; justify-content:center; color:var(--pine); font-weight:600; font-size:13px; min-height:42px; margin-top:16px }
-.sol-profile a { width:100%; border-top:1px solid #e9ede9; padding-top:12px }
-.sol-villa { position:relative; isolation:isolate; overflow:hidden; min-height:218px; display:flex; align-items:end; background:var(--pine); color:white }
+.sol-profile a { width:100%; border-top:1px solid var(--line); padding-top:12px }
+.sol-villa { position:relative; isolation:isolate; overflow:hidden; min-height:218px; display:flex; align-items:end; background:var(--photo-base); color:var(--photo-text) }
 .sol-villa img { z-index:-2 }
-.sol-villa::before { content:""; position:absolute; inset:0; background:linear-gradient(60deg,#091f19e8,transparent 95%); z-index:-1 }
+.sol-villa::before { content:""; position:absolute; inset:0; background:var(--photo-shade); z-index:-1 }
 .sol-villa h2 { font-size:32px; margin:5px 0 19px; font-weight:550; letter-spacing:-.05em }
 .sol-villa span,.sol-villa a { display:inline-flex; align-items:center; gap:7px; font-size:13px }
-.sol-villa a { color:#20372a; background:white; min-height:44px; border-radius:40px; font-weight:600; padding:0 18px }
+.sol-villa a { color:var(--ink); background:var(--surface); min-height:44px; border-radius:40px; font-weight:600; padding:0 18px }
 .sol-desk { display:flex; flex-direction:column; scroll-margin-top:30px }
 .sol-visits { max-height:150px; overflow:auto; margin:10px 0 }
 .sol-visits button { width:100%; display:flex; align-items:center; gap:12px; text-align:left; padding:10px 2px; font-size:14px }
-.sol-visits button:hover,.sol-more:hover,.sol-profile a:hover { color:#0c7960 }
+.sol-visits button:hover,.sol-more:hover,.sol-profile a:hover { color:var(--pine); text-decoration:underline }
 .sol-visits small { display:block; color:var(--quiet); font-size:12px }
 .sol-visits strong { overflow-wrap:anywhere }
 .sol-quiet { flex:1; display:flex; align-items:center; gap:14px; font-size:14px; color:var(--quiet); padding:16px 0 }
 .sol-quiet svg { flex:none }
-.sol-more { margin-top:auto; border-top:1px solid #e9ede9; justify-content:space-between; padding-top:10px }
+.sol-more { margin-top:auto; border-top:1px solid var(--line); justify-content:space-between; padding-top:10px }
 
 @media (min-width:901px) {
-  .rail-item::after { content:attr(data-tip); position:absolute; left:calc(100% + 14px); padding:7px 12px; border-radius:9px; background:#19251f; color:white; font-size:13px; white-space:nowrap; opacity:0; pointer-events:none; transform:translateX(-4px) }
-  .rail-item:is(:hover,:focus-visible)::after { opacity:1; transform:translateX(0) }
+  .rail-item::after { content:attr(data-tip); position:absolute; left:calc(100% + 14px); padding:7px 12px; border-radius:9px; background:var(--overlay); color:var(--ink); border:1px solid var(--control-line); font-size:13px; white-space:nowrap; opacity:0; pointer-events:none; transform:translateX(-4px) }
+  .rail-item:is(:hover,:focus-visible,:focus-within)::after { opacity:1; transform:translateX(0) }
 }
 @media (max-width:1150px) {
   .admin-shell { --edge:20px }
@@ -180,15 +177,15 @@
   .sol-villa img { transition:transform .75s var(--ease-control) }
   @media (hover:hover) {
     .sol-villa:hover img { transform:scale(1.035) }
-    .rail-item:hover,.sol-header a:hover,.sol-board a.sol-stat:hover,.sol-villa a:hover { transform:translateY(-2px); box-shadow:0 8px 20px #243e3010 }
+    .rail-item:hover,.sol-header a:hover,.sol-board a.sol-stat:hover,.sol-villa a:hover { transform:translateY(-2px); box-shadow:var(--lift) }
   }
   .admin-shell :is(.rail-item,.sol-board a,.sol-bell,.sol-search button,.sol-visits button):active { transform:scale(.97) }
 }
 
 .sol-plot { position:relative }
-.sol-zero { position:absolute; inset:25% 0 auto; width:fit-content; margin:auto; padding-inline:8px; background:white; z-index:1; text-align:center; color:var(--quiet); font-size:13px; pointer-events:none }
+.sol-zero { position:absolute; inset:25% 0 auto; width:fit-content; margin:auto; padding-inline:8px; background:var(--surface); z-index:1; text-align:center; color:var(--quiet); font-size:13px; pointer-events:none }
 .rail-toggle { display:none }
-@media (min-width:901px) and (max-height:608px) {
+@media (min-width:901px) and (max-height:700px) {
   .admin-rail { position:relative; top:0 }
 }
 @media (max-width:900px) {
@@ -210,7 +207,7 @@
 @media (min-width:901px) and (prefers-reduced-motion:no-preference) {
   .admin-rail:has([aria-current])::before {
     content:""; position:absolute; top:9px; left:9px; width:46px; height:46px;
-    border-radius:50%; background:#1b221f; box-shadow:0 4px 10px #1b221f20;
+    border-radius:50%; background:var(--action); box-shadow:none;
     transform:translateY(calc(var(--active) * 53px));
     transition:transform .36s var(--spring);
   }
