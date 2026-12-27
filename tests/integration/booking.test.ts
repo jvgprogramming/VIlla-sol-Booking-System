@@ -1,3 +1,4 @@
+import { sampleReceipt } from "../receipt";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sql } from "@/lib/db";
@@ -7,7 +8,7 @@ import { receiptKey } from "@/repositories/booking.repository";
 import { dashboard } from "@/repositories/analytics.repository";
 import { submit, changeStatus, reset } from "@/services/booking.service";
 import { availability } from "@/services/availability.service";
-import { receiptBytes, sampleReceipt, signedPreview, removeReceipts } from "@/services/storage.service";
+import { receiptBytes, signedPreview, removeReceipts } from "@/services/storage.service";
 import { shiftDate, localDate } from "@/lib/dates";
 import { BookingError } from "@/validations/booking.schema";
 import { bookings } from "@/repositories/booking-view.repository";
@@ -42,12 +43,13 @@ test("isolated demo lifecycle on Supabase", async t => {
   const date = shiftDate(localDate(a.created_at), 62);
   const month = date.slice(0,7);
   const input = { requestId: crypto.randomUUID(), guestName: "Test Guest", guestEmail: "guest@example.invalid",
-    date, packageKey: "day", guestCount: 22, mattress: 1, paymentMethod: "gcash", fictionalData: true } as const;
+    date, packageKey: "day", guestCount: 22, mattress: 1, paymentMethod: "gcash", detailsConfirmed: true } as const;
   const count = async (id: string) => (await sql`select count(*)::int as n from public.bookings where demo_session_id = ${id}`)[0].n;
   const status = async (key: string) => (await availability(a.id, month, key)).find(d => d.date === date)?.status;
   assert.equal(await count(a.id), 10);
   assert.equal((await dashboard(a.id, month)).pending, 2);
-  await assert.rejects(submit(a.id, { ...input, date: "2000-01-01" }, "sample"), BookingError);
+  const file = new File([new Uint8Array(await sampleReceipt())], "test.webp", { type: "image/webp" });
+  await assert.rejects(submit(a.id, { ...input, date: "2000-01-01" }, file), BookingError);
   await assert.rejects(receiptBytes(new File(["fake"], "test.png", { type: "image/png" })), BookingError);
   await assert.rejects(receiptBytes(new File([new Uint8Array(2097153)], "large.png", { type: "image/png" })), BookingError);
   const bytes = new Uint8Array(await sampleReceipt());
@@ -58,8 +60,7 @@ test("isolated demo lifecycle on Supabase", async t => {
   }
   await assert.rejects(receiptBytes(new File([bytes.slice(0, 64)], "truncated.webp", { type: "image/webp" })), BookingError);
   await assert.rejects(receiptBytes(new File([bytes], "fake.png", { type: "image/png" })), BookingError);
-  const file = new File([bytes], "demo.webp", { type: "image/webp" });
-  const [first, retry] = await Promise.all([submit(a.id, input, file), submit(a.id, input, "sample")]);
+  const [first, retry] = await Promise.all([submit(a.id, input, file), submit(a.id, input, file)]);
   assert.equal(first.id, retry.id);
   assert.equal(first.status, "pending");
   assert.equal(first.total_amount_centavos, 1570000);
@@ -80,7 +81,7 @@ test("isolated demo lifecycle on Supabase", async t => {
   assert.equal(preview.status, 200);
   await preview.arrayBuffer();
   await assert.rejects(changeStatus(b.id, first.id, "approve"), BookingError);
-  const second = await submit(a.id, { ...input, requestId: crypto.randomUUID() }, "sample");
+  const second = await submit(a.id, { ...input, requestId: crypto.randomUUID() }, file);
   assert.equal(await status("day"), "available");
   const ids = [first.id, second.id];
   const results = await Promise.allSettled(ids.map(id => changeStatus(a.id, id, "approve")));
@@ -99,7 +100,7 @@ test("isolated demo lifecycle on Supabase", async t => {
   assert.equal(metrics.revenue.length, 6);
   assert.equal(metrics.revenue.at(-1)?.booked_centavos, 1570000);
   await assert.rejects(changeStatus(a.id, winner, "complete"), BookingError);
-  await assert.rejects(submit(a.id, { ...input, requestId: crypto.randomUUID() }, "sample"), BookingError);
+  await assert.rejects(submit(a.id, { ...input, requestId: crypto.randomUUID() }, file), BookingError);
   assert.equal(await changeStatus(a.id, winner, "cancel"), "cancelled");
   assert.equal(await status("day"), "available");
   assert.equal((await dashboard(a.id, month)).booked_centavos, 0);
@@ -119,7 +120,7 @@ test("isolated demo lifecycle on Supabase", async t => {
     return response;
   });
   try {
-    await assert.rejects(submit(a.id, input, "sample"), BookingError);
+    await assert.rejects(submit(a.id, input, file), BookingError);
     assert.ok(lost);
   } finally {
     mock.mock.restore();
@@ -132,7 +133,7 @@ test("isolated demo lifecycle on Supabase", async t => {
     expires_at = now() - interval '1 hour' where id = ${a.id}`;
   assert.equal(await activeSession(a.id), null);
   await assert.rejects(reset(a.id), BookingError);
-  await assert.rejects(submit(a.id, input, "sample"), BookingError);
+  await assert.rejects(submit(a.id, input, file), BookingError);
   const offline = t.mock.method(globalThis, "fetch", async () => Response.json({}, { status: 400 }));
   try {
     await assert.rejects(cleanupExpired(a.id));

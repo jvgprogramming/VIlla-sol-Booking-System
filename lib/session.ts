@@ -4,44 +4,14 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { sql } from "@/lib/db";
 import { supabaseAdmin } from "@/lib/supabase";
-import { demoMode, PROPERTY } from "@/lib/booking-scope";
-import { decodeJwt, jwtVerify, SignJWT } from "jose";
+import { PROPERTY } from "@/lib/booking-scope";
+import { decodeJwt } from "jose";
 import { z } from "zod";
-import { signingKey } from "@/config/env";
-import { activeSession } from "@/repositories/demo.repository";
 
-export const cookieName = "villa-sol-demo";
-const audience = "villa-sol";
-
-export function signSession(id: string, expires: Date) {
-  return new SignJWT({})
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(id)
-    .setAudience(audience)
-    .setIssuedAt()
-    .setExpirationTime(Math.floor(expires.getTime() / 1000))
-    .sign(signingKey());
-}
-
-export async function demoSession() {
-  if (!demoMode()) return null;
-  const token = (await cookies()).get(cookieName)?.value;
-  if (!token) return null;
-  const verified = await jwtVerify(token, signingKey(), {
-    algorithms: ["HS256"], audience, maxTokenAge: "24h", requiredClaims: ["exp", "sub"],
-  }).catch(() => null);
-  const id = z.uuid().safeParse(verified?.payload.sub);
-  return id.success ? activeSession(id.data) : null;
-}
-
-export type Access = { id: string; role: "guest" | "staff" | "owner" | "demo"; userId?: string; email?: string };
+export type Access = { id: string; role: "guest" | "staff" | "owner"; userId: string; email: string; name?: string };
 
 // Verify the token before reading the session ID. Roles never come from user-editable claims.
 export const currentSession = cache(async (): Promise<Access | null> => {
-  if (demoMode()) {
-    const demo = await demoSession();
-    return demo ? { id: demo.id, role: "demo" } : null;
-  }
   const token = (await cookies()).get(accountCookie)?.value;
   if (!token) return null;
   const { data: { user }, error } = await supabaseAdmin.auth.getUser(token);
@@ -57,7 +27,7 @@ export const currentSession = cache(async (): Promise<Access | null> => {
     select 1 from auth.sessions s
     where s.id = ${sid.data} and s.user_id = ${user.id}
     and (s.not_after is null or s.not_after > now())`;
-  return identity ? { id: PROPERTY, userId: user.id, email: user.email, role: team ?? "guest" } : null;
+  return identity ? { id: PROPERTY, userId: user.id, email: user.email, name: typeof user.user_metadata.full_name === "string" ? user.user_metadata.full_name : undefined, role: team ?? "guest" } : null;
 });
 
 export async function teamRole(userId: string) {

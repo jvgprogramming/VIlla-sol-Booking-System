@@ -1,9 +1,10 @@
+import { sampleReceipt } from "../receipt";
 import { chromium, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { jwtVerify } from "jose";
 import { sql } from "@/lib/db";
 import { signingKey } from "@/config/env";
-import { removeReceipts, sampleReceipt } from "@/services/storage.service";
+import { removeReceipts } from "@/services/storage.service";
 import { receiptStorage } from "@/lib/supabase";
 
 async function main() {

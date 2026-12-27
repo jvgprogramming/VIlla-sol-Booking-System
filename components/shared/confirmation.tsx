@@ -23,7 +23,7 @@ export function Confirmation({ title, action, children, danger, disabled, onBack
     onBack();
   }
 
-  return <dialog ref={ref} className="transaction-dialog panel" role="alertdialog"
+  return <dialog ref={ref} className="transaction-dialog panel text-foreground" role="alertdialog"
     aria-labelledby={id} aria-describedby={id + "-body"}
     onCancel={event => { event.preventDefault(); back(); }}>
     <h2 id={id} className="text-[1.375rem] leading-tight font-semibold tracking-tight">{title}</h2>

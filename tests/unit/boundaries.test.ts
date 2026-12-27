@@ -20,7 +20,7 @@ test("year rollover, configured rates and the maximum guest count", () => {
 test("browser totals and session fields are discarded and demo contact rules enforced", () => {
   const draft = {
     date: "2028-12-01", packageKey: "full", guestCount: 21, requestId: crypto.randomUUID(),
-    guestName: "Demo Guest", guestEmail: "demo@example.invalid", paymentMethod: "gcash", fictionalData: true,
+    guestName: "Demo Guest", guestEmail: "demo@example.invalid", paymentMethod: "gcash", detailsConfirmed: true,
     demo_session_id: crypto.randomUUID(), total_amount_centavos: 1, extraGuest: 0,
   };
   const parsed = bookingSchema.parse(draft);
@@ -34,7 +34,7 @@ test("browser totals and session fields are discarded and demo contact rules enf
   }
   assert.equal(formatMobile("0900a000000012"), "0900 000 0000");
   assert.equal(formatMobile("+63 900 000 0000"), "0900 000 0000");
-  for (const overrides of [{ guestEmail: "test@example" }, { guestPhone: "090000000000" }, { guestPhone: "08000000000" },{ fictionalData: false },{ guestPhone: "123" },
+  for (const overrides of [{ guestEmail: "test@example" }, { guestPhone: "090000000000" }, { guestPhone: "08000000000" },{ detailsConfirmed: false },{ guestPhone: "123" },
     { guestCount: 30.5 },{ requestId: "bad" },{ paymentMethod: "cash" },{ packageKey: "unknown" }])
     assert.equal(bookingSchema.safeParse({ ...draft, ...overrides }).success, false);
 });

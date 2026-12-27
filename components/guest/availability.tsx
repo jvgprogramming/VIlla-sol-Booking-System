@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { monthTitle, moveMonth } from "@/lib/display";
-import { startDemo } from "@/components/shared/start-demo";
 
 type Day = { date: string; status: "available" | "past" | "booked" };
 
@@ -17,12 +16,7 @@ export function useAvailability(month: string, stay: string, enabled = true) {
       if (document.hidden || fetching) return;
       fetching = true;
       try {
-        let response = await fetch(url, { signal, cache: "no-store" });
-        if (response.status === 401) {
-          const session = await startDemo();
-          if (!session.ok) throw new Error();
-          response = await fetch(url, { signal, cache: "no-store" });
-        }
+        const response = await fetch(url, { signal, cache: "no-store" });
         if (!response.ok) throw new Error();
         const days: Day[] = await response.json();
         if (!signal.aborted) setResult(previous => {

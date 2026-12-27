@@ -60,9 +60,9 @@ export function VillaGallery() {
   return <section aria-label="Explore the villa">
     <div ref={stage} className={styles.stage} role="group" aria-label="Villa highlights">
       <div className="absolute inset-0 overflow-hidden">
-        <Image fill unoptimized alt="" className="object-cover" src={photos[previous].src}/>
+        {previous !== index && <Image fill unoptimized fetchPriority="low" alt="" className="object-cover" src={photos[previous].src}/>}
         <div key={active.src} ref={backdrop} className="absolute inset-0 origin-top-left overflow-hidden">
-          <Image fill unoptimized alt={active.alt} className="object-cover" src={active.src}/>
+          <Image fill unoptimized fetchPriority="low" alt={active.alt} className="object-cover" src={active.src}/>
         </div>
         <div className={styles.shade}/>
       </div>
@@ -94,7 +94,7 @@ export function VillaGallery() {
           const photo = photos[i];
           return <button type="button" key={offset} data-photo={i} className={styles.card} onClick={() => select(i)}>
             <span key={i} className={styles.face}>
-              <Image fill unoptimized src={photo.src} alt="" className="object-cover"/>
+              <Image fill unoptimized fetchPriority="low" src={photo.src} alt="" className="object-cover"/>
               <span>{photo.title}</span>
             </span>
           </button>;

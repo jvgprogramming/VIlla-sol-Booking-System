@@ -11,39 +11,39 @@ import { formatMobile, guestEmail, guestMobile } from "@/lib/guest-contact";
 import { quote } from "@/services/pricing.service";
 import { submitBooking } from "@/actions/booking.actions";
 import { Confirmation } from "@/components/shared/confirmation";
+import { AuthDialog } from "@/app/login/dialog";
 import { LoginForm } from "@/app/login/form";
 import { TransactionTotals } from "@/components/shared/transaction-totals";
-import { ResortHero } from "./resort-hero";
 import { VillaGallery } from "./villa-gallery";
 import { Availability, useAvailability } from "./availability";
 
 type Details = {
   guestName: string; guestEmail: string; guestPhone: string; specialRequests: string;
-  paymentMethod: "gcash" | "bank_transfer"; fictionalData: boolean;
+  paymentMethod: "gcash" | "bank_transfer"; detailsConfirmed: boolean;
 };
 const { packages, capacity, addons } = resort;
 const optional = [["mattress","Extra mattress"], ["videoke","Videoke"], ["grill","Grill"]] as const;
 
-export function Reservation({ initialMonth, account }: { initialMonth: string; account?: string | null }) {
+export function Reservation({ initialMonth, account, guestName }: { initialMonth: string; guestName?: string; account: string | null }) {
   const router = useRouter();
-  const login = useRef<HTMLDialogElement>(null);
+  const [login, setLogin] = useState<"guest" | "signup" | null>(null);
   const [stay, setStay] = useState<typeof packages[number]>(packages[0]);
   const [month, setMonth] = useState(initialMonth);
   const tickets = useRef<HTMLDivElement>(null);
   const [date, select] = useState("");
   const [counts, setCounts] = useState({ guestCount: capacity.included as number, mattress: 0, videoke: 0, grill: 0 });
-  const [upload, setUpload] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const request = useRef("");
   const [error, setError] = useState("");
   const [review, setReview] = useState(false);
   const [saved, setSaved] = useState(false);
-  const { register, handleSubmit, setValue, formState: { isSubmitting, errors } } = useForm<Details>({
-    defaultValues: { guestName: "Sofia Reyes", guestEmail: account ?? "sofia@example.com", paymentMethod: "gcash" },
+  const { register, handleSubmit, setValue, getFieldState, formState: { isSubmitting, errors } } = useForm<Details>({
+    defaultValues: { guestName: guestName ?? "", guestEmail: account ?? "", paymentMethod: "gcash" },
   });
   useEffect(() => {
+    if (guestName && !getFieldState("guestName").isDirty) setValue("guestName", guestName);
     if (account) setValue("guestEmail", account, { shouldValidate: true });
-  }, [account, setValue]);
+  }, [account, guestName, setValue, getFieldState]);
   const phone = register("guestPhone", {
     validate: value => !value || guestMobile.safeParse(value).success || "Enter 11 digits starting with 09.",
   });
@@ -68,63 +68,62 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
   async function send(details: Details) {
     if (busy) return;
     setError("");
-    if (!available || !details.fictionalData) return setError("Choose an available date and confirm fictional data.");
-    const receipt = upload ? file.current?.files?.[0] : "sample";
-    if (!receipt || (receipt !== "sample" && receipt.size > 2097152)) return setError("Choose a receipt up to 2 MiB.");
+    if (!available || !details.detailsConfirmed) return setError("Choose an available date and confirm your details.");
+    const receipt = file.current?.files?.[0];
+    if (!receipt || receipt.size > 2097152) return setError("Choose a receipt up to 2 MiB.");
     try {
       request.current ||= crypto.randomUUID();
       const response = await submitBooking({
         ...details, ...options, guestPhone: details.guestPhone || undefined,
-        fictionalData: true, requestId: request.current,
+        detailsConfirmed: true, requestId: request.current,
       }, receipt);
       if (!response.ok) return setError(response.message);
       setSaved(true);
-      toast.success("Booking request saved");
+      toast.success("Booking request submitted", {
+        description: response.data.reference_id + " · Awaiting approval",
+      });
       router.push("/booking/success/" + response.data.reference_id);
     } catch {
       setError("Unable to confirm submission. Retry with the same details.");
     }
   }
   return <>
-    {account === null && <dialog ref={login} aria-label="Sign in to book" className="panel">
-      <LoginForm next="inline"/>
-      <button type="button" className="control mt-3" onClick={() => login.current?.close()}>Back to booking</button>
-    </dialog>}
-    <form onSubmit={event => {
+    {account === null && login && <AuthDialog onDismiss={() => setLogin(null)}>
+      <LoginForm mode={login} next="inline"/>
+      <button type="button" className="control mt-3" onClick={() => setLogin(null)}>Back to booking</button>
+    </AuthDialog>}
+    <form className="contents" onSubmit={event => {
       if (account === null) {
         event.preventDefault();
-        login.current?.showModal();
+        setLogin("guest");
       } else void handleSubmit(() => setReview(true))(event);
     }} autoComplete="off">
-    <fieldset disabled={busy} className="min-w-0 pb-10">
-      <div className="landing">
-        <ResortHero/>
-        <section className="wrap quick-card" aria-label="Plan your stay">
-          <div className="col-span-2 px-1 pb-1 lg:col-span-1 lg:pb-0">
-            <h2 className="text-xl font-semibold tracking-tight">Plan your stay</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Private pool · Up to {capacity.maximum} guests</p>
-          </div>
-          <label className="quick-field col-span-2 lg:col-span-1">
-            <small>Stay package</small>
-            <span className="line">{stay.name}<ChevronDown size={17}/></span>
-            <select aria-label="Stay package" value={stay.key} onChange={e => chooseStay(packages.find(p => p.key === e.target.value)!)}>
-              {packages.map(p => <option key={p.key} value={p.key}>{p.name}</option>)}
-            </select>
-          </label>
-          <a href="#dates" className="quick-field"><small>Arrival</small>
-            <span className="line gap-1">{date ? manila(price.snapshot.check_in, "MMM d, yy") : "Select date"}<CalendarDays size={16}/></span>
-          </a>
-          <label className="quick-field"><small>Guests</small>
-            <span className="line gap-1">{counts.guestCount} {counts.guestCount === 1 ? "guest" : "guests"}<ChevronDown size={17}/></span>
-            <select aria-label="Guests" value={counts.guestCount} onChange={e => setCounts({ ...counts, guestCount: Number(e.target.value) })}>
-              {Array.from({length: capacity.maximum}, (_,i) => <option key={i} value={i+1}>{i+1}</option>)}
-            </select>
-          </label>
-          <a className="cta col-span-2 mt-1 min-h-12 lg:col-span-1 lg:mt-0 lg:min-h-14 lg:px-3" href={available ? "#extras" : "#dates"}>
-            {available ? "Continue with this stay" : "Check availability"}<ArrowRight size={17}/>
-          </a>
-        </section>
+    <fieldset disabled={busy} className="quick-card" aria-label="Plan your stay">
+      <div className="col-span-2 px-1 pb-1 lg:col-span-1 lg:pb-0">
+        <h2 className="text-xl font-semibold tracking-tight">Plan your stay</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Private pool · Up to {capacity.maximum} guests</p>
       </div>
+      <label className="quick-field col-span-2 lg:col-span-1">
+        <small>Stay package</small>
+        <span className="line">{stay.name}<ChevronDown size={17}/></span>
+        <select aria-label="Stay package" value={stay.key} onChange={e => chooseStay(packages.find(p => p.key === e.target.value)!)}>
+          {packages.map(p => <option key={p.key} value={p.key}>{p.name}</option>)}
+        </select>
+      </label>
+      <a href="#dates" className="quick-field"><small>Arrival</small>
+        <span className="line gap-1">{date ? manila(price.snapshot.check_in, "MMM d, yy") : "Select date"}<CalendarDays size={16}/></span>
+      </a>
+      <label className="quick-field"><small>Guests</small>
+        <span className="line gap-1">{counts.guestCount} {counts.guestCount === 1 ? "guest" : "guests"}<ChevronDown size={17}/></span>
+        <select aria-label="Guests" value={counts.guestCount} onChange={e => setCounts({ ...counts, guestCount: Number(e.target.value) })}>
+          {Array.from({length: capacity.maximum}, (_,i) => <option key={i} value={i+1}>{i+1}</option>)}
+        </select>
+      </label>
+      <a className="cta col-span-2 mt-1 min-h-12 lg:col-span-1 lg:mt-0 lg:min-h-14 lg:px-3" href={available ? "#extras" : "#dates"}>
+        {available ? "Continue with this stay" : "Check availability"}<ArrowRight size={17}/>
+      </a>
+    </fieldset>
+    <fieldset disabled={busy} className="min-w-0 pb-10">
       <VillaGallery/>
       <section id="stays" className="min-w-0 mb-6 sm:mb-10">
         <div className="line mb-1 md:mb-3"><h2 className="heading">Stay options</h2><a href="#dates" className="py-2 text-sm font-medium text-primary">View calendar</a></div>
@@ -191,10 +190,13 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
         <div className="panel portal-stack">
           <section id="details" className="space-y-4">
             <Step number={3}>Guest details</Step>
-            {account === null && <button type="button" onClick={() => login.current?.showModal()} className="control">Sign in to book</button>}
-            <p className="muted">Use fictional guest and payment details for testing.</p>
+            {account === null && <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setLogin("guest")} className="control">Sign in to book</button>
+              <button type="button" onClick={() => setLogin("signup")} className="control">Sign up</button>
+            </div>}
+            <p className="muted">Enter the contact details for your stay.</p>
             <div className="grid items-end gap-4 sm:grid-cols-2">
-              <label>Fictional name<input className="field mt-1.5" required minLength={2} maxLength={100} {...register("guestName")} /></label>
+              <label>Guest name<input className="field mt-1.5" required minLength={2} maxLength={100} {...register("guestName")} /></label>
               <label>Mobile number (optional)
                 <input className="field mt-1.5 tabular-nums" placeholder="09XX XXX XXXX" type="tel" inputMode="numeric"
                   aria-invalid={!!errors.guestPhone} aria-describedby={errors.guestPhone ? "phone-error" : undefined}
@@ -220,16 +222,13 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
             <label className="block">Special requests (optional)<textarea className="field mt-1.5" maxLength={500} {...register("specialRequests")} /></label>
           </section>
           <section className="space-y-4 border-t pt-4 sm:pt-6">
-            <Step number={4}>Demo deposit</Step>
-            <p className="muted">No payment is required. Never send funds or upload a real receipt.</p>
+            <Step number={4}>Deposit details</Step>
+            <p className="muted">Attach your deposit receipt for staff review. This form does not transfer funds.</p>
             <label className="block">Payment method<select className="field mt-1.5" {...register("paymentMethod")}>
               <option value="gcash">GCash</option><option value="bank_transfer">Bank transfer</option>
             </select></label>
-            <label className="block">Receipt<select aria-label="Receipt" className="field mt-1.5" value={upload ? "file" : "sample"} onChange={e => { setUpload(e.target.value === "file"); setError(""); }}>
-              <option value="sample">Use sample DEMO receipt</option><option value="file">Upload fictional receipt</option>
-            </select></label>
-            {upload && <label className="block">JPEG, PNG or WebP · Up to 2 MiB<input ref={file} className="field mt-1.5 file:mr-2 file:font-medium" type="file" required accept="image/jpeg,image/png,image/webp" onChange={() => setError("")} /></label>}
-            <label className="flex min-h-11 items-start gap-3 pt-2"><input className="mt-0.5 size-5 shrink-0" required type="checkbox" {...register("fictionalData")}/> I confirm all details and receipts are fictional.</label>
+            <label className="block">Deposit receipt · JPEG, PNG or WebP · Up to 2 MiB<input ref={file} className="field mt-1.5 file:mr-2 file:font-medium" type="file" required accept="image/jpeg,image/png,image/webp" onChange={() => setError("")} /></label>
+            <label className="flex min-h-11 items-start gap-3 pt-2"><input className="mt-0.5 size-5 shrink-0" required type="checkbox" {...register("detailsConfirmed")}/> I confirm the booking details and receipt are correct.</label>
           </section>
         </div>
         <aside id="stay-summary" className="stay-ledger panel space-y-4 tabular-nums lg:sticky lg:top-6" aria-label="Booking summary">
@@ -243,7 +242,7 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
           <div className="text-sm text-muted-foreground">
             {error ? <p role="alert" className="text-red-800">{error}</p> : "Your time slot stays open until the booking is approved."}
           </div>
-          {account === null ? <button type="button" onClick={() => login.current?.showModal()} className="cta min-h-13 w-full">Sign in to book<ArrowRight size={17}/></button> :
+          {account === null ? <button type="button" onClick={() => setLogin("guest")} className="cta min-h-13 w-full">Sign in to book<ArrowRight size={17}/></button> :
             <button aria-busy={isSubmitting} disabled={!available || busy} className="cta min-h-13 w-full" type="submit">{saved ? "Request saved" : busy ? "Saving request…" : "Submit booking request"}<ArrowRight size={17}/></button>}
         </aside>
       </div>
@@ -261,7 +260,7 @@ export function Reservation({ initialMonth, account }: { initialMonth: string; a
         <dt>Balance after deposit</dt><dd>{pesos(price.total - price.downpayment)}</dd>
         <dt className="review-total">Total</dt><dd className="review-total">{pesos(price.total)}</dd>
       </dl>
-      {available ? <p className="text-muted-foreground">Dates are reserved only after approval. No payment is taken in this demo.</p>
+      {available ? <p className="text-muted-foreground">Dates are reserved only after approval.</p>
         : <p role="alert">Availability changed. Go back and check your date.</p>}
     </Confirmation>}
   </form></>;

@@ -10,7 +10,8 @@
     "cleanup": "node --env-file=.env.local --conditions=react-server --import tsx scripts/cleanup-expired-demos.ts",
     "team": "node --env-file=.env.local --conditions=react-server --import tsx scripts/team-access.ts",
     "team": "node --env-file=.env.local --conditions=react-server --import tsx scripts/team-access.ts",
-    "test:e2e": "node --env-file=.env.local --conditions=react-server --import tsx tests/e2e/flow.ts",
+    "test:e2e": "node --import tsx tests/e2e/access.ts",
+    "test:staff": "node --env-file=.env.local --conditions=react-server --import tsx tests/e2e/staff-login.ts",
     "test:accounts": "node --env-file=.env.local --conditions=react-server --import tsx tests/e2e/accounts.ts",
     "test": "node --conditions=react-server --import tsx --test tests/unit/*.test.ts",
     "test:integration": "node --env-file=.env.local --conditions=react-server --import tsx --test tests/integration/*.test.ts"

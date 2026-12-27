@@ -8,7 +8,7 @@ import { BookingError, bookingSchema, changeSchema, type Change, type BookingInp
 import { quote } from "./pricing.service";
 import { receiptBytes, uploadReceipt, removeReceipts } from "./storage.service";
 
-export async function submit(session: string, raw: BookingInput, receipt: File | "sample", guestId?: string) {
+export async function submit(session: string, raw: BookingInput, receipt: File, guestId?: string) {
   if (session === PROPERTY && !guestId) throw new BookingError("Sign in to book.");
   const input = bookingSchema.parse(raw);
   const price = quote(input);

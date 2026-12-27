@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { DemoEntry } from "@/components/shared/demo-entry";
 import { currentSession } from "@/lib/session";
-import { demoMode } from "@/lib/booking-scope";
 import { redirect } from "next/navigation";
 import { monthSchema, localDate } from "@/lib/dates";
 import { bookings } from "@/repositories/booking-view.repository";
@@ -14,9 +12,7 @@ type Props = AdminProps & { view: "Overview" | "Bookings" | "Calendar" };
 async function Content({ view, searchParams }: Props) {
   const query = await searchParams;
   const session = await currentSession();
-  if (session?.role === "guest" || (!session && !demoMode())) redirect("/login?next=admin");
-  if (!session) return <section className="panel mx-auto mt-12 max-w-xl space-y-4"><h1 className="heading">Demo admin</h1>
-    <p>Start a private demo session to continue.</p><DemoEntry /></section>;
+  if (!session || session.role === "guest") redirect("/admin/login");
   const parsed = monthSchema.safeParse(query.month);
   const today = localDate(new Date());
   const month = parsed.success ? parsed.data : today.slice(0,7);
@@ -32,7 +28,7 @@ export function AdminPage(props: Props) {
   const placeholder = <div role="status" aria-busy="true" className="portal-stack">
     <span className="sr-only">Loading {props.view.toLowerCase()}…</span>
     <div className="line min-h-24 flex-wrap" aria-hidden="true">
-      <div><p className="muted">Demo admin · Manila time</p>
+      <div><p className="muted">Dashboard · Manila time</p>
         <p className="page-title">{props.view}</p>
       </div>
       <div className="h-11 w-64 rounded-lg bg-accent motion-safe:animate-pulse" />

@@ -32,7 +32,7 @@ export async function recordActivity(session: string, input: ActivityInput, gues
       if (kind === "deposit" || kind === "balance") {
         const paid = await tx`select kind from public.booking_activity where booking_id=${id} and amount_centavos is not null`;
         if (!agreed || paid.some(p => p.kind === kind) || (kind === "balance" && (!paid.length || b.status === "pending")))
-          throw new BookingError("Check the payment stage and verify the demo payment first.");
+          throw new BookingError("Check the payment stage and verify the payment first.");
         const amount = kind === "deposit" ? b.downpayment_centavos : b.total_amount_centavos - b.downpayment_centavos;
         await tx`insert into public.booking_activity (booking_id, kind, amount_centavos)
           values (${id}, ${kind}, ${amount})`;

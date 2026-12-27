@@ -57,8 +57,8 @@ export function BookingActions({ booking: b, admin, proposed, onSaved }: Props) 
         if (!result.ok) { setError(result.message); return; }
         reset();
         toast.success({ request: "Date change requested", accept: "Stay rescheduled", move: "Stay rescheduled",
-          decline: "Request declined", withdraw: "Request withdrawn", deposit: "Demo deposit verified",
-          balance: "Demo balance recorded" }[kind]);
+          decline: "Date change declined", withdraw: "Date change withdrawn", deposit: "Deposit verified",
+          balance: "Balance recorded" }[kind], { description: b.reference_id });
         onSaved?.();
         router.refresh();
       } catch { setError("Unable to verify the update. Refresh before trying again."); }
@@ -118,7 +118,7 @@ export function BookingActions({ booking: b, admin, proposed, onSaved }: Props) 
           <dt>Remaining balance</dt><dd>{pesos(paid ? 0 : balance - b.downpayment_centavos)}</dd>
         </dl>
         <p className="text-muted-foreground">This issues a receipt without changing the booking status.</p>
-        <label className="flex items-start gap-2"><input className="mt-0.5 size-4 shrink-0" type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}/>I verified the demo payment. No funds were received.</label>
+        <label className="flex items-start gap-2"><input className="mt-0.5 size-4 shrink-0" type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}/>I verified that the payment was received.</label>
       </> : <>
         {preview && <dl className="review-lines">
           <dt>Current arrival</dt><dd>{manila(b.check_in)}</dd>

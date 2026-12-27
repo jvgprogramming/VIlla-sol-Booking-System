@@ -1,71 +1,96 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import type { AuthMode } from "./dialog";
+import { Confirmation } from "@/components/shared/confirmation";
+import { startTransition, useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { signIn, staffSignIn } from "@/actions/account.actions";
+import { Eye, EyeOff } from "lucide-react";
+import { changePassword, resetGuestPassword, signIn, staffSignIn } from "@/actions/account.actions";
 
-export function StaffLogin() {
-  const [error, action, pending] = useActionState(staffSignIn, "");
-  return <form action={action} className="space-y-5" aria-busy={pending}>
-    <h1 className="heading">Staff sign in</h1>
-    <p className="muted">Use your staff or owner account to open the dashboard.</p>
-    <label className="block">Work email<input className="field mt-2" name="email" type="email" autoComplete="username" required maxLength={254}/></label>
-    <label className="block">Password<input className="field mt-2" name="password" type="password" autoComplete="current-password" required maxLength={1024}/></label>
-    {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-    <button type="submit" className="cta w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in to dashboard"}</button>
-    <Link className="control w-full" href="/booking">Guest bookings</Link>
+function PasswordField({ label = "Password", current = false, name = "password" }: { label?: string; current?: boolean; name?: string }) {
+  const [shown, show] = useState(false);
+  return <div className="relative">
+    <label className="block">{label}
+      <span className="relative mt-2 block">
+        <input className="field pr-12" name={name}
+          aria-label={label} type={shown ? "text" : "password"} autoComplete={current ? "current-password" : "new-password"}
+          minLength={8} maxLength={128} required/>
+      </span>
+    </label>
+    <div className="absolute bottom-1 right-1">
+      <button type="button" className="grid size-11 place-items-center text-primary"
+        aria-label={(shown ? "Hide " : "Show ") + label.toLowerCase()} onClick={() => show(!shown)}>
+        {shown ? <EyeOff size={18}/> : <Eye size={18}/>}
+      </button>
+    </div>
+  </div>;
+}
+
+export function LoginForm({ next, mode = "guest", switchMode }: {
+  next?: string; mode?: AuthMode; switchMode?: (mode: AuthMode) => void;
+}) {
+  const switchTo = (target: AuthMode) => switchMode ? (event: { preventDefault(): void }) => {
+    event.preventDefault();
+    switchMode(target);
+  } : undefined;
+  const [signup, setSignup] = useState(mode === "signup" || mode === "staffSignup");
+  const staff = mode === "staff" || mode === "staffSignup";
+  const inline = next === "inline";
+  const [error, action, pending] = useActionState(staff && !signup ? staffSignIn : signIn, "");
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [editing, setEditing] = useState(false);
+  const switchText = signup ? "Already have an account? Sign in" : "Create an account";
+  const path = signup ? "/login" : "/signup";
+  return <form action={action} className="space-y-4" aria-busy={pending} onSubmit={() => setEditing(false)} onInput={() => setEditing(true)}>
+    <h1 className="heading">{staff ? (signup ? "Staff sign up" : "Staff sign in") : signup ? "Create your account" : "Guest sign in"}</h1>
+    <input type="hidden" name="next" value={next ?? ""}/>
+    <input type="hidden" name="intent" value={mode === "staffSignup" ? "staffSignup" : signup ? "signup" : "login"}/>
+    {signup && <>
+      <p className="muted">{staff ? "Create your account, then request approval from the Villa Sol operator to access the dashboard." : "Create an account to book your stay and manage reservations."}</p>
+      <label className="block">Full name<input className="field mt-2" name="name" value={name} onChange={event => setName(event.target.value)} autoComplete="name" required minLength={2} maxLength={100}/></label>
+    </>}
+    <label className="block">{staff ? "Work email" : "Email address"}<input className="field mt-2" name="email" value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="username" required maxLength={254}/></label>
+    <PasswordField key={signup ? "signup" : "signin"} current={!signup}/>
+    {signup ? <p className="muted">Use at least 8 characters.</p> : !staff && <p className="muted">Forgot your password? Contact Villa Sol to reset it.</p>}
+    {error && !editing && !pending && <p role="alert" className="text-sm text-red-800">{error}</p>}
+    <button className="cta w-full" type="submit" disabled={pending}>{pending ? "Please wait..." : signup ? "Sign up" : staff ? "Sign in to dashboard" : "Sign in"}</button>
+    {staff ? <>
+      <Link className="control w-full" onNavigate={switchTo(signup ? "staff" : "staffSignup")} href={signup ? "/admin/login" : "/admin/signup"}>{signup ? "Staff sign in" : "Staff sign up"}</Link>
+      <Link className="block text-center text-sm font-semibold text-primary" onNavigate={switchTo("guest")} href="/login">Guest sign in</Link>
+    </> :
+      inline && !switchMode ? <button type="button" disabled={pending} className="control w-full" onClick={() => { setSignup(!signup); setEditing(true); }}>{switchText}</button> :
+      <Link className="control w-full" onNavigate={switchTo(signup ? "guest" : "signup")} href={path + (!inline && next ? "?next=" + encodeURIComponent(next) : "")}>{switchText}</Link>}
+    {!staff && !signup && (!inline || switchMode) && <Link onNavigate={switchTo("staff")} className="block pt-2 text-center text-sm font-semibold text-primary" href="/admin/login">Staff sign in</Link>}
   </form>;
 }
 
-type Method = "send" | "password" | "verify";
-
-export function LoginForm({ next, link }: { next?: string; link?: string }) {
-  const [method, setMethod] = useState<Method>("send");
-  const [email, setEmail] = useState("");
-  const [notice, setNotice] = useState(link);
-  // Reset only the previous method's status and secret fields. Keep the entered address.
-  return <GuestForm key={method} next={next} method={method} email={email} setEmail={setEmail}
-    notice={notice} switchTo={value => { setNotice(undefined); setMethod(value); }}/>;
-}
-
-function GuestForm({ next, method, email, setEmail, notice, switchTo }: {
-  next?: string; method: Method; email: string; setEmail: (email: string) => void;
-  notice?: string; switchTo: (method: Method) => void;
-}) {
-  const [state, action, pending] = useActionState(signIn, { email: "", error: "" });
-  const sent = method === "send" && !!state.email;
-  const [editing, setEditing] = useState(false);
-  const showError = !editing && !pending && state.error;
-  return <form action={action} className="space-y-4" aria-busy={pending} onSubmit={() => setEditing(false)}>
-    <h1 className="heading">{sent ? "Check your email" : method === "verify" ? "Enter your code" : "Guest sign in"}</h1>
-    <input type="hidden" name="next" value={next ?? ""}/>
-    <input type="hidden" name="intent" value={method}/>
-    {notice && !sent && !pending && !editing && !state.error && <p role="alert" className="text-sm text-red-800">{notice === "browser"
-      ? "Open the newest link in the same browser and on the same device where you requested it."
-      : "This link could not be used. It may have expired or already been opened."}</p>}
-    {sent ? <>
-      <p className="muted wrap-anywhere" role="status">Open the newest sign-in link sent to <strong>{state.email}</strong> in this browser.</p>
-      <input name="email" type="hidden" value={state.email}/>
-    </> : <>
-      {method === "send" && <p className="muted">We’ll email you a link to open your bookings.</p>}
-      <label className="block">Email address<input className="field mt-2" name="email" type="email" required
-        autoComplete="username" maxLength={254} value={email} readOnly={pending}
-        onChange={e => { setEditing(true); setEmail(e.target.value); }}/></label>
-    </>}
-    {method === "verify" && <label className="block">Email code<input className="field mt-2 tracking-widest" type="text" name="code"
-      inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6,10}" maxLength={10}/></label>}
-    {method === "password" && <label className="block">Password<input className="field mt-2" type="password" name="password"
-      autoComplete="current-password" required maxLength={1024}/></label>}
-    {showError && <p className="text-sm text-red-800" role="alert">{state.error}</p>}
-    <button className="cta w-full" disabled={pending} type="submit">
-      {pending ? "Please wait…" : method !== "send" ? "Sign in" : sent ? "Resend sign-in link" : "Send sign-in link"}
-    </button>
-    <div className="flex flex-wrap justify-between gap-x-3 text-sm font-medium text-primary">
-      {method !== "send" && <button type="button" className="min-h-11" disabled={pending} onClick={() => switchTo("send")}>Use a sign-in link</button>}
-      {method !== "password" && <button type="button" className="min-h-11" disabled={pending} onClick={() => switchTo("password")}>Use a password</button>}
-      {method !== "verify" && <button type="button" className="min-h-11" disabled={pending} onClick={() => switchTo("verify")}>I already have a code</button>}
-    </div>
-    {sent && <div className="line text-sm text-primary"><a href="/login">Change email</a><a href="/booking">Open my bookings</a></div>}
-    {next !== "inline" && <Link className="block border-t pt-4 text-center text-sm font-semibold text-primary" href="/login?next=admin">Staff sign in</Link>}
+export function PasswordForm({ guestId }: { guestId?: string }) {
+  const [message, submit, busy] = useActionState(guestId ? resetGuestPassword : changePassword, "");
+  const form = useRef<HTMLFormElement>(null);
+  const [confirming, setConfirming] = useState(false);
+  return <form ref={form} className="mt-4 max-w-md space-y-4" action={submit}
+    onSubmit={event => {
+      if (guestId) return;
+      event.preventDefault();
+      setConfirming(true);
+    }}>
+    {confirming && <Confirmation title="Change password and sign out?" action="Change and sign out"
+      disabled={busy} onBack={() => setConfirming(false)}
+      onConfirm={() => {
+        setConfirming(false);
+        const data = new FormData(form.current!);
+        startTransition(() => submit(data));
+      }}>
+      <p>After saving, sign in again with your new password.</p>
+    </Confirmation>}
+    {guestId ? <>
+      <input type="hidden" name="guestId" value={guestId}/>
+      <p className="muted">Confirm the guest&rsquo;s identity before sharing a temporary password privately.</p>
+    </> : <PasswordField current label="Current password" name="current"/>}
+    <PasswordField label={guestId ? "Temporary password" : "New password"}/>
+    <p className="muted">Use at least 8 characters.{!guestId && " You will need to sign in again."}</p>
+    {message && <p role="status" className="text-sm">{message}</p>}
+    <button type="submit" className="cta" disabled={busy}>{busy ? "Saving..." : guestId ? "Set temporary password" : "Change password"}</button>
   </form>;
 }

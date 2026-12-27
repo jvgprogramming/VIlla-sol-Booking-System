@@ -9,7 +9,7 @@ export const bookingSchema = staySchema.extend({
   guestPhone: guestMobile.optional(),
   specialRequests: z.string().trim().max(500).optional(),
   paymentMethod: z.enum(["gcash", "bank_transfer"]),
-  fictionalData: z.literal(true),
+  detailsConfirmed: z.literal(true),
 });
 export type BookingInput = z.input<typeof bookingSchema>;
 export const changeSchema = z.enum(["approve", "cancel", "complete"]);

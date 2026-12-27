@@ -25,7 +25,7 @@ export async function receiptKey(session: string, id: string) {
   const [row] = await sql<{ receipt_object_key: string }[]>`
     select receipt_object_key from public.bookings where ${scopeFilter(session)} and id = ${id}`;
   const key = row?.receipt_object_key;
-  return key === `sample/${id}.webp` || key === `${session}/${id}.webp` ? key : null;
+  return key === `${session}/${id}.webp` ? key : null;
 }
 
 export async function existingRequest(tx: TransactionSql, session: string, request: string, guestId?: string) {
@@ -47,7 +47,7 @@ export async function checkSlot(tx: TransactionSql, session: string, slot: Inter
     from public.bookings where ${scopeFilter(session)}
       ${guestId ? tx`and guest_user_id = ${guestId}` : tx``}`;
   if (counts.busy) throw new BookingError("This stay is already booked.");
-  if (counts.limited) throw new BookingError(session === PROPERTY ? "Too many requests. Try again later." : "Demo limit reached. Try later or reset your demo.");
+  if (counts.limited) throw new BookingError("Too many requests. Try again later.");
 }
 
 export async function insertBooking(tx: TransactionSql, session: string, id: string, now: Date,
@@ -93,4 +93,14 @@ export async function clearBookings(tx: TransactionSql, session: string) {
   const rows = await tx<{ id: string; receipt_object_key: string }[]>`
     delete from public.bookings where ${scopeFilter(session)} returning id, receipt_object_key`;
   return rows.filter(row => row.receipt_object_key === `${session}/${row.id}.webp`).map(row => row.receipt_object_key);
+}
+
+export async function cancelUpcomingBooking(id: string, guestId: string) {
+  const [row] = await sql`
+    update public.bookings set status = 'cancelled', updated_at = now()
+    where id = ${id} and guest_user_id = ${guestId} and demo_session_id is null
+      and status in ('pending','confirmed') and check_in > now()
+    returning status`;
+  if (!row) throw new BookingError("This booking is no longer available to cancel.");
+  return row.status as string;
 }

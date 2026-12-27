@@ -1,22 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, RotateCcw, X, CalendarDays, CalendarCheck, Clock3, ChartNoAxesColumn, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, CalendarDays, CalendarCheck, Clock3, ChartNoAxesColumn, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import type { Booking } from "@/repositories/booking-view.repository";
 import type { dashboard } from "@/repositories/analytics.repository";
 import type { Change } from "@/validations/booking.schema";
-import { resetDemo, updateBooking } from "@/actions/booking.actions";
+import { updateBooking } from "@/actions/booking.actions";
 import { Confirmation } from "@/components/shared/confirmation";
 import { manila, monthTitle, moveMonth, pesos } from "@/lib/display";
 import { BookingTable } from "./booking-table";
-import { signOut } from "@/actions/account.actions";
+import { SignOutButton } from "@/components/shared/sign-out-button";
 
 const Calendar = dynamic(() => import("./calendar"), { ssr: false, loading: () => <p role="status" className="panel min-h-72 md:min-h-[44rem] motion-safe:animate-pulse">Loading calendar…</p> });
 export type Metrics = Awaited<ReturnType<typeof dashboard>>;
-type Props = { role: "staff" | "owner" | "demo"; view: string; today: string; rows: Booking[]; metrics: Metrics | null };
+type Props = { role: "staff" | "owner"; view: string; today: string; rows: Booking[]; metrics: Metrics | null };
 
 // 6. Load receipt and summary code only after a booking is selected.
 const BookingDetails = lazy(() => import("./booking-details"));
@@ -39,7 +40,6 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
   const [review, setReview] = useState<{ action: Change; booking: Booking }>();
   const dialog = useRef<HTMLDialogElement>(null);
   const booking = selected ? rows.find(b => b.id === selected) : undefined;
-  const resetting = selected === "reset";
   // 1. Stable callbacks let memoized rows skip dialog-only updates.
   const open = useCallback((b: Booking, date = "") => {
     if (!busy) {
@@ -65,22 +65,22 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
 
   useEffect(() => {
     const modal = dialog.current;
-    if (booking || resetting) {
+    if (booking) {
       if (modal && !modal.open) {
         modal.showModal();
         modal.scrollTop = 0;
       }
     } else modal?.close();
-  }, [booking, resetting]);
+  }, [booking]);
 
-  const mutate = useCallback((action: Change | "reset", id = "") => {
+  const mutate = useCallback((action: Change, stay: Booking) => {
     // Lock synchronously, before React commits the disabled button state.
     if (busy || saving.current) return;
     saving.current = true;
     setError("");
     start(async () => {
       try {
-        const result = action === "reset" ? await resetDemo() : await updateBooking(id, action);
+        const result = await updateBooking(stay.id, action);
         if (!result.ok) {
           setError(result.message);
           toast.error(result.message);
@@ -88,7 +88,8 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
           return;
         }
         select("");
-        toast.success({ approve: "Booking confirmed", cancel: "Booking cancelled", complete: "Stay completed", reset: "Demo restored" }[action]);
+        toast.success({ approve: "Booking confirmed", cancel: "Booking cancelled", complete: "Stay completed" }[action],
+          { description: stay.reference_id });
         // Successful actions already revalidate the admin layout on the server.
       } catch {
         setError("Unable to verify changes. Refresh before retrying.");
@@ -121,7 +122,7 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
       <div className="flex items-center gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-full border bg-white text-primary shadow-xs"><TitleIcon size={22}/></span>
         <div><h1 className="text-xl font-semibold tracking-tight">{view}</h1>
-          <p className="muted">{role === "owner" ? "Owner" : role === "staff" ? "Staff" : "Demo admin"} · Manila time</p>
+          <p className="muted">{role === "owner" ? "Owner" : "Staff"} · Manila time</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 max-sm:grow max-sm:justify-end">
@@ -130,8 +131,8 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
           <span className="min-w-31 text-center text-sm font-semibold max-[360px]:min-w-0 max-[360px]:text-xs" aria-live="polite"><span key={m.month} className="value-update block">{monthTitle(m.month)}</span></span>
           <button className="control border-0" disabled={busy} aria-label="Next month" onClick={() => month(1)}><ChevronRight size={18}/></button>
         </div>}
-        {role === "demo" ? <button className="control max-sm:px-2.5 max-[360px]:px-0" disabled={busy} onClick={() => { setError(""); select("reset"); }}><RotateCcw size={15}/><span className="max-[360px]:sr-only">Reset<span className="max-sm:sr-only"> demo</span></span></button> :
-          <form action={signOut}><button className="control" disabled={busy}>Sign out</button></form>}
+        <Link className="control" href="/admin/guests">Guests</Link>
+        <SignOutButton disabled={busy}/>
       </div>
     </header>
     {busy && <p role="status" className="fixed right-5 bottom-5 z-20 rounded-lg bg-foreground px-4 py-3 text-sm text-white shadow-md">Updating…</p>}
@@ -153,12 +154,10 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
     </section>}
     {view === "Calendar" && m ? <Calendar rows={rows} metrics={m} open={open}/> :
       <BookingTable schedule={schedule} rows={rows} busy={busy} open={open} approve={approve}/>}
-    <dialog ref={dialog} onCancel={event => { if (saving.current) event.preventDefault(); }} aria-labelledby="dialog-title" onClose={event => { if (!event.currentTarget.open) select(""); }} className={"panel portal-stack " + (resetting ? "" : "md:w-[min(90vw,54rem)]")}>
-      <div className="line"><h2 className="heading" id="dialog-title">{resetting ? "Reset this demo?" : booking?.reference_id}</h2>
+    <dialog ref={dialog} onCancel={event => { if (saving.current) event.preventDefault(); }} aria-labelledby="dialog-title" onClose={event => { if (!event.currentTarget.open) select(""); }} className="panel portal-stack md:w-[min(90vw,54rem)]">
+      <div className="line"><h2 className="heading" id="dialog-title">{booking?.reference_id}</h2>
         <button className="control" disabled={busy} aria-label="Close" onClick={() => dialog.current?.close()}><X size={18}/></button>
       </div>
-      {resetting && <><p>This removes your session’s bookings and receipts and restores the ten fictional stays.</p>
-        <button className="cta" disabled={busy} onClick={() => mutate("reset")}>Restore sample bookings</button></>}
       {booking && <Suspense fallback={<DetailsSkeleton/>}>
         <BookingDetails onSaved={() => select("")} proposed={proposed} booking={booking} busy={busy} mutate={action => setReview({ action, booking })}/>
       </Suspense>}
@@ -170,7 +169,7 @@ export function Workspace({ view, role, today, rows, metrics: m }: Props) {
     {review && <Confirmation title={{ approve: "Approve booking?", cancel: "Cancel booking?", complete: "Complete stay?" }[review.action]}
       action={{ approve: "Confirm booking", cancel: "Yes, cancel booking", complete: "Mark completed" }[review.action]}
       danger={review.action === "cancel"} disabled={busy} onBack={() => setReview(undefined)}
-      onConfirm={() => { setReview(undefined); mutate(review.action, review.booking.id); }}>
+      onConfirm={() => { setReview(undefined); mutate(review.action, review.booking); }}>
       <p className="text-muted-foreground">{review.booking.guest_name} · {review.booking.reference_id}</p>
       <dl className="review-lines">
         <dt>Stay</dt><dd>{review.booking.package_name}</dd>

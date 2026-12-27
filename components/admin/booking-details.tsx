@@ -13,7 +13,7 @@ function Receipt({ id }: { id: string }) {
     {state === "error" ?
       <button className="control" onClick={() => { setState("loading"); setRetry(n => n + 1); }}>Receipt unavailable · Retry</button> :
       <Image key={retry} unoptimized src={"/api/receipts/" + id + "?retry=" + retry} fill
-        alt="Fictional deposit receipt" className={"preview-image rounded-lg object-contain " + (state === "ready" ? "opacity-100" : "opacity-0")}
+        alt="Deposit receipt" className={"preview-image rounded-lg object-contain " + (state === "ready" ? "opacity-100" : "opacity-0")}
         onLoad={() => setState("ready")} onError={() => setState("error")} />}
   </div>;
 }
