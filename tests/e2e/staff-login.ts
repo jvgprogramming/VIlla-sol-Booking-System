@@ -96,7 +96,7 @@ async function run() {
       await expect(block).toHaveCount(0,{timeout:15000});
       await page.goto(origin + "/admin");
       console.log("Staff permissions, mobile booking, maintenance block, calendar and reopening passed.");
-      await page.getByText("Sign out", {exact:true}).click();
+      await page.getByRole("button",{name:"Sign out",exact:true}).click();
       await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
       await page.waitForURL(origin + "/");
       await page.goto(origin + "/admin");

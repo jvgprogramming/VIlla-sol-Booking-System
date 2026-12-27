@@ -181,7 +181,7 @@ async function run() {
     await expect(a.page.getByText("Password changed. Sign in again with your new password.")).toBeVisible();
     console.log("Guest cancellation, staff reset and account password change passed");
     await b.page.goto("/admin");
-    await b.page.getByText("Sign out").click();
+    await b.page.getByRole("button", { name: "Sign out", exact: true }).click();
     await b.page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
     await b.page.waitForURL(origin + "/");
     await expect(b.page.getByText("Signed out successfully")).toBeVisible();

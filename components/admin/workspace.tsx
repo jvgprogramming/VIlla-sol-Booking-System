@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { resort } from "@/config/resort.config";
 import type { Block } from "@/repositories/operations";
 import { activityState } from "@/lib/booking-activity";
 import { localDate } from "@/lib/dates";
 
-import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, X, CalendarDays, CalendarCheck, Clock3, ChartNoAxesColumn, Wallet } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, CalendarDays, CalendarCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { Booking } from "@/repositories/booking-view.repository";
 import type { dashboard } from "@/repositories/analytics.repository";
@@ -16,13 +17,12 @@ import type { Change } from "@/validations/booking.schema";
 import { updateBooking } from "@/actions/booking.actions";
 import { Confirmation } from "@/components/shared/confirmation";
 import { manila, monthTitle, moveMonth, pesos } from "@/lib/display";
-import { BookedRevenue } from "./booked-revenue";
+import { DashboardTools, Overview } from "./overview";
 import { BookingTable } from "./booking-table";
-import { SignOutButton } from "@/components/shared/sign-out-button";
 
 const Calendar = dynamic(() => import("./calendar"), { ssr: false, loading: () => <p role="status" className="panel min-h-72 md:min-h-[44rem] motion-safe:animate-pulse">Loading calendar…</p> });
 export type Metrics = Awaited<ReturnType<typeof dashboard>>;
-type Props = { selectedMonth: string; blocks: Block[]; role: "staff" | "owner"; view: string; today: string; rows: Booking[]; metrics: Metrics | null };
+type Props = { name?: string; email: string; selectedMonth: string; blocks: Block[]; role: "staff" | "owner"; view: string; today: string; rows: Booking[]; metrics: Metrics | null };
 
 // 6. Load receipt and summary code only after a booking is selected.
 const BookingDetails = lazy(() => import("./booking-details"));
@@ -35,7 +35,7 @@ function DetailsSkeleton() {
   </div>;
 }
 
-export function Workspace({ selectedMonth, blocks, view, role, today, rows, metrics: m }: Props) {
+export function Workspace({ name, email, selectedMonth, blocks, view, role, today, rows, metrics: m }: Props) {
   const router = useRouter();
   const saving = useRef(false);
   const [busy, start] = useTransition();
@@ -117,57 +117,26 @@ export function Workspace({ selectedMonth, blocks, view, role, today, rows, metr
   const desk = useMemo(() => overview ? rows.filter(b => b.status === "confirmed" &&
     (b.arrived_at || localDate(b.check_in) === today || localDate(b.check_out) === today))
     .sort((a,b) => +a.check_in - +b.check_in) : [], [overview, rows, today]);
-  const icons = [Wallet, CalendarCheck, Clock3, ChartNoAxesColumn];
-  const cards = m ? [
-    ["Monthly booked revenue", pesos(m.booked_centavos), "By check-in date"],
-    ["Confirmed bookings", m.confirmed, "Arriving this month"],
-    ["Pending approvals", m.pending, "Across all dates"],
-    ["Occupancy rate", m.occupancyPercent.toFixed(1) + "%", m.occupied_days + " of " + m.days + " days"],
-  ] : [];
+  const displayName = name?.trim() || (role === "owner" ? "Villa Sol Owner" : "Villa Sol Staff");
   return <div className="portal-stack" aria-busy={busy}>
-    <header className="line min-h-24 flex-wrap border-b py-4">
-      <div className="flex items-center gap-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full border bg-white text-primary shadow-xs"><TitleIcon size={22}/></span>
-        <div><h1 className="text-xl font-semibold tracking-tight">{view}</h1>
-          <p className="muted">{role === "owner" ? "Owner" : "Staff"} · Manila time</p>
-        </div>
+    <header className="sol-header">
+      <div className="sol-greeting">
+        {overview ? <>
+          <h1 aria-label="Overview">Hello, {name?.trim().split(/\s+/)[0] || (role === "owner" ? "Owner" : "Staff")}!</h1>
+          <p>{resort.name} · {manila(new Date(today+"T12:00:00+08:00"),"EEEE, MMMM d")} · Manila</p>
+        </> : <h1 className="flex items-center gap-2"><TitleIcon size={23}/>{view}</h1>}
       </div>
-      <div className="flex flex-wrap items-center gap-2 max-sm:grow max-sm:justify-end">
-        {view !== "Bookings" && <div className="line grow gap-0 rounded-lg border bg-white sm:grow-0">
+      {overview && m && <DashboardTools pending={m.pending}/>}
+      {view !== "Bookings" && <div className="sol-period">
           <button className="control border-0" disabled={busy} aria-label="Previous month" onClick={() => month(-1)}><ChevronLeft size={18}/></button>
           <span className="min-w-31 text-center text-sm font-semibold max-[360px]:min-w-0 max-[360px]:text-xs" aria-live="polite"><span key={selectedMonth} className="value-update block">{monthTitle(selectedMonth)}</span></span>
           <button className="control border-0" disabled={busy} aria-label="Next month" onClick={() => month(1)}><ChevronRight size={18}/></button>
         </div>}
-        <Link className="cta" href="/admin/new">New booking</Link>
-        <SignOutButton disabled={busy}/>
-      </div>
+      {!overview && <Link className="cta" href="/admin/new">New booking</Link>}
     </header>
     {busy && <p role="status" className="fixed right-5 bottom-5 z-20 rounded-lg bg-foreground px-4 py-3 text-sm text-white shadow-md">Updating…</p>}
     {error && !selected && <SaveError message={error}/>}
-    {overview && m && <section aria-label="Monthly overview" className="grid grid-cols-2 overflow-hidden rounded-xl border bg-white xl:grid-cols-4">
-      {cards.map(([label,value,caption],i) => {
-        const Icon = icons[i];
-        return <div key={label} className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-2 p-3 even:border-l sm:px-5 sm:py-4 max-xl:[&:nth-child(n+3)]:border-t xl:not-first:border-l">
-          <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground sm:text-sm"><Icon className="shrink-0 text-primary" size={16} aria-hidden="true"/>{label}</h2>
-          <p key={String(label) + value} className="value-update flex items-center gap-3 text-xl leading-tight font-semibold tracking-tight tabular-nums sm:text-2xl">
-            {value}
-            {i === 3 && <span aria-hidden="true" className="h-1 max-w-20 grow overflow-hidden rounded bg-accent">
-              <span className="occupancy block h-full origin-left bg-primary" style={{ transform: `scaleX(${m.occupancyPercent / 100})` }}/>
-            </span>}
-          </p>
-          <p className="text-xs text-muted-foreground">{caption}</p>
-        </div>;
-      })}
-    </section>}
-    {overview && m && <BookedRevenue metrics={m}/>}
-    {overview && <section className="panel space-y-3">
-      <h2 className="heading">Today at the villa</h2>
-      {!desk.length && <p className="muted">No arrivals, departures or guests in house today.</p>}
-      {desk.map(b => <button key={b.id} className="line w-full flex-wrap gap-2 border-t py-3 text-left hover:text-primary" onClick={() => open(b)}>
-        <span className="min-w-0 wrap-anywhere"><strong>{b.guest_name}</strong> · {b.package_name}<span className="muted block">{b.reference_id} · {pesos(activityState(b).balance)} outstanding</span></span>
-        <span>{b.arrived_at ? "In house · Check-out " + manila(b.check_out,"MMM d, h:mm a") : "Arrival · " + manila(b.check_in,"MMM d, h:mm a")}</span>
-      </button>)}
-    </section>}
+    {overview && m && <Overview metrics={m} role={role} name={displayName} email={email} desk={desk} today={today} open={open}/>}
     {view === "Calendar" ? <Calendar blocks={blocks} rows={rows} month={selectedMonth} open={open}/> :
       <BookingTable schedule={schedule} rows={rows} busy={busy} open={open} approve={approve}/>}
     <dialog ref={dialog} onCancel={event => { if (saving.current) event.preventDefault(); }} aria-labelledby="dialog-title" onClose={event => { if (!event.currentTarget.open) select(""); }} className="panel portal-stack md:w-[min(90vw,54rem)]">
