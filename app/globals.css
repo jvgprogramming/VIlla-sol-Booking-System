@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Guest routes always use the original light palette, including native controls. */
+@custom-variant dark {
+  &:where(.admin-shell[data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(.admin-shell:not([data-theme="light"]) *) { @slot; }
+  }
+}
+
 @theme {
   --color-foreground: #101920;
   --color-card: white;
@@ -22,6 +30,7 @@
 
 @layer base {
   :root {
+    color-scheme: only light;
     --ease-control: cubic-bezier(.22, 1, .36, 1);
     --press: 100ms;
     --feedback: 180ms;

@@ -1,6 +1,7 @@
-/* The admin shell owns the preference. The document also hosts native controls,
-   the scrollbar, drag mirrors and Sonner notifications outside the shell. */
-:root:has(.admin-shell:not([data-inactive])) {
+/* Theme only the dashboard and its portaled notifications and drag previews.
+   A cached dashboard may still be mounted while a guest route is visible. */
+.admin-shell,
+body:has(.admin-shell:not([data-inactive])) :is([data-sonner-toaster], .fc-event-mirror) {
   color-scheme: light dark;
   --canvas: light-dark(#efefea, #101815);
   --surface: light-dark(#ffffff, #192420);
@@ -40,14 +41,18 @@
     linear-gradient(135deg, var(--fog), light-dark(#b1d2c2, #355949));
   --lift: inset 0 0 0 1px var(--line);
   --scrim: light-dark(#081c16a6, #07100dd9);
-  background: var(--canvas);
 }
 
-:root:has(.admin-shell:not([data-inactive])[data-theme="dark"]) { color-scheme: dark; }
-:root:has(.admin-shell:not([data-inactive])[data-theme="light"]) { color-scheme: light; }
-@media print { :root:has(.admin-shell:not([data-inactive])) { color-scheme: light !important; } }
+.admin-shell[data-theme="dark"],
+body:has(.admin-shell[data-theme="dark"]:not([data-inactive])) :is([data-sonner-toaster], .fc-event-mirror) {
+  color-scheme: dark;
+}
+.admin-shell[data-theme="light"],
+body:has(.admin-shell[data-theme="light"]:not([data-inactive])) :is([data-sonner-toaster], .fc-event-mirror) {
+  color-scheme: light;
+}
+@media print { .admin-shell { color-scheme: light !important; } }
 
-body:has(.admin-shell:not([data-inactive])) { background:var(--canvas); }
 .admin-shell {
   --forest: var(--pine);
   --sand: var(--plot-mid);
